@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planificación y despacho</title>
+<style>/*LEAFLET_CSS*/</style>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#16202c;--mut:#5b6877;--line:#dde3ea;--pri:#0b4f8c;--pri2:#e7f0fa;
+--ok:#1f8a4c;--okb:#e3f4ea;--warn:#c99a06;--warnb:#fdf6d8;--ora:#d9730d;--orab:#fde9d6;--bad:#c62f2f;--badb:#fbe3e3}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--pri);color:#fff;padding:10px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header h1{font-size:18px;margin:0;font-weight:600;flex:1 1 300px}
+.grupo{display:flex;gap:4px;background:rgba(255,255,255,.12);border-radius:8px;padding:3px}
+.grupo button{font:inherit;border:0;background:transparent;color:#dce8f5;padding:5px 12px;border-radius:6px;cursor:pointer}
+.grupo button.on{background:#fff;color:var(--pri);font-weight:600}
+.fecha{display:flex;gap:6px;align-items:center}.fecha input{font:inherit;border:0;border-radius:6px;padding:5px 8px}
+.fecha button{font:inherit;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:6px;padding:4px 8px;cursor:pointer}
+.banner{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);background:#fff}
+.estado{font-weight:700;padding:5px 12px;border-radius:6px;letter-spacing:.3px}
+.estado.ok{background:var(--okb);color:var(--ok)}.estado.al{background:var(--badb);color:var(--bad)}.estado.md{background:var(--warnb);color:#8a6a00}
+.met{display:flex;flex-direction:column;line-height:1.15}.met b{font-size:20px}.met span{font-size:12px;color:var(--mut)}
+.reloj{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:280px;flex:0 1 420px}
+.reloj input{flex:1;accent-color:var(--pri)}.reloj .h{font-size:22px;font-weight:700;min-width:62px;text-align:center}
+.reloj button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}
+main{padding:14px 18px}
+.vista{display:none}.vista.on{display:grid;gap:14px}
+#plan,#cier,#res,#vivo,#ub{grid-template-columns:1fr 1fr}.gx{width:100%}
+.sint{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px}.sint h3{font-size:14px;margin:0 0 4px;color:var(--pri)}.sint p{margin:0;font-size:13.5px;line-height:1.45}@media (max-width:1000px){.sint{grid-template-columns:1fr}}#func{grid-template-columns:1fr 1fr}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.kp div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.kp b{display:block;font-size:24px}.kp span{font-size:12px;color:var(--mut)}
+.tab{width:100%;border-collapse:collapse;font-size:13px}.tab th,.tab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}.tab th:first-child,.tab td:first-child{text-align:left}.tab th{color:var(--mut);font-size:12px}
+.rev{display:none}.rev.on{display:block}.btnrev{font:inherit;border:0;background:#c99a06;color:#fff;font-weight:700;border-radius:6px;padding:7px 14px;cursor:pointer}#desp{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card h2{font-size:15px;margin:0 0 2px;color:var(--pri)}.card .sub{font-size:12px;color:var(--mut);margin:0 0 10px}
+#mapa{height:600px;border-radius:8px}
+.cola{max-height:340px;overflow:auto;margin:0 -4px}
+.grp{font-size:12px;font-weight:700;color:var(--mut);padding:8px 8px 2px;text-transform:uppercase;letter-spacing:.4px}
+.fila{display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;border-left:4px solid transparent}
+.fila:hover{background:#f3f6f9}.fila.sel{background:var(--pri2)}
+.fila .z{font-size:12px;color:var(--mut)}
+.b-urg{border-left-color:var(--bad)}.b-sal{border-left-color:var(--ok)}.b-no{border-left-color:#8795a1}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-ok{background:var(--okb);color:var(--ok)}.c-urg{background:var(--badb);color:var(--bad)}.c-no{background:#eceff3;color:#5b6877}
+.decision{margin-top:10px;padding:10px 12px;border-radius:8px;background:#f6f8fb;border:1px solid var(--line);font-size:13px}
+.decision .op{display:grid;grid-template-columns:1fr auto;gap:6px;padding:5px 0;border-top:1px dashed var(--line)}
+.rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:270px;overflow:auto}
+.cu{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;border-top:4px solid #ccd3db}
+.cu b{font-size:13px}.cu.disp{border-top-color:var(--ok)}.cu.ocu{border-top-color:#8795a1}.cu.fuera{opacity:.5}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin-top:8px;align-items:center}
+.pt{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.reco{display:grid;gap:8px}.reco .it{padding:10px 12px;border-radius:8px;border-left:5px solid}
+.reco .ok{background:var(--okb);border-color:var(--ok)}.reco .al{background:var(--badb);border-color:var(--bad)}.reco .md{background:var(--warnb);border-color:var(--warn)}
+svg text{font-family:Calibri,Arial,sans-serif;fill:#33414f}
+.nota{color:var(--mut);font-size:12px;margin:12px 0 0}
+.lbl-cu{background:#fff;border:1px solid #8795a1;border-radius:4px;padding:0 4px;font-size:10px;font-weight:600;white-space:nowrap;color:#16202c;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.lbl-cu.disp{border-color:var(--ok);color:var(--ok)}
+.aviso-mapa{position:absolute;z-index:500;left:24px;bottom:56px;background:#fff;padding:4px 8px;border-radius:6px;font-size:12px;color:var(--mut);display:none}
+.lado{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lado h3{font-size:14px;margin:0 0 6px}.lado .kp{grid-template-columns:repeat(5,minmax(0,1fr))}.lado .kp b{font-size:20px}
+@media (max-width:1150px){.lado{grid-template-columns:1fr}.lado .kp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.btn-cu{font:inherit;display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;margin:3px;padding:6px 10px;border:1px solid var(--pri);border-radius:8px;background:#fff;color:var(--pri);cursor:pointer;text-align:left}
+.btn-cu span{font-size:11px;color:var(--mut)}.btn-cu.on{background:var(--ok);border-color:var(--ok);color:#fff}.btn-cu.on span{color:#e3f4ea}.btn-cu.gris{border-color:#c8d0d9;color:#33414f;background:#eceff3}
+.lect{margin:0;padding-left:20px;line-height:1.5;font-size:13.5px}.lect li{margin-bottom:5px}
+.tl{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.tl-cab{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;margin-bottom:6px}
+.tl-cab label{margin-left:auto;font-size:12.5px;color:var(--ink);display:flex;gap:6px;align-items:center}
+.tl input[type=range]{width:100%;accent-color:var(--pri);margin:0}.tl-bandas{display:flex;gap:2px;margin-top:4px}
+.tl-bandas span{color:#fff;font-size:11px;padding:2px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.tl-marcas{position:relative;height:18px;font-size:11px;color:var(--mut);margin-top:2px}.tl-marcas span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.disp-g{margin:4px 0 8px}.disp-g .z{font-size:12px;color:var(--mut)}
+.chk{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:3px 8px;margin:3px;font-size:12.5px;cursor:pointer;background:#fff}
+.chk span{color:var(--mut);font-size:11px}.chk.off{background:var(--badb);border-color:#e9a3a3;color:#8a2a2a}.chk.off b{text-decoration:line-through}
+.ok-x{display:inline-block;min-width:22px;text-align:center;font-weight:700;border-radius:4px;padding:0 4px}.ok-x.s{background:var(--okb);color:var(--ok)}.ok-x.n{background:var(--badb);color:var(--bad)}
+.seg-lados{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:1100px){.seg-lados{grid-template-columns:1fr}}
+.seg-lados h3{font-size:14px;margin:0 0 6px}.seg-fila{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line)}
+.seg-fila .z{font-size:11.5px;color:var(--mut)}.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;border:0;border-right:1px solid var(--line);background:#fff;color:#33414f;padding:4px 10px;cursor:pointer;min-width:78px;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.seg button:last-child{border-right:0}.seg button small{font-size:10.5px;color:var(--mut)}.seg button.on{background:var(--pri);color:#fff;font-weight:700}
+.seg-acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.seg-acc button{font:inherit;font-size:12px;border:1px solid var(--line);background:#f6f8fb;border-radius:6px;padding:4px 10px;cursor:pointer}
+.cmp td.dif{font-size:11px}.cmp .up{color:var(--ok);font-weight:700}.cmp .dn{color:var(--bad);font-weight:700}.cmp th{white-space:normal}
+.disp-grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.grp-btn{font:inherit;text-align:left;border:1px solid var(--line);border-left:5px solid var(--pri);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;display:grid;gap:2px}
+.grp-btn:hover{background:#f3f6f9}.grp-btn b{font-size:15px}.grp-btn .n{font-size:22px;font-weight:700;color:var(--pri)}.grp-btn .z{font-size:12px;color:var(--mut)}
+.flot-fondo{position:fixed;inset:0;background:rgba(22,32,44,.35);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px}.flot-fondo[hidden]{display:none}
+.flot{background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.25);width:min(760px,100%);max-height:85vh;display:flex;flex-direction:column}
+.flot-cab{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.flot-cab b{font-size:16px;color:var(--pri);flex:1}
+.flot-cab button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}.flot-cab button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.flot-cuerpo{padding:10px 16px;overflow:auto}.flot-cuerpo .chk{display:flex;margin:4px 0;justify-content:space-between}
+.tl-fila{display:flex;align-items:center;gap:8px}.tl-fila button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.tl-b{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+@media (max-width:1000px){#plan,#desp{grid-template-columns:1fr}#mapa{height:420px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Planificación y despacho · Sucursal Quevedo</h1>
+  <div class="grupo" id="tabs"><button data-v="res" class="on">Resumen</button><button data-v="cier">1 · Cierre del día</button><button data-v="plan">2 · Plan de mañana</button><button data-v="vivo">3 · Durante el día</button><button data-v="ub">Ubicación de cuadrillas</button><button data-v="func">Evidencia</button></div>
+  <div class="grupo" id="subs"><button data-s="" class="on">Toda la sucursal</button><button data-s="Subregión Quevedo">Quevedo</button><button data-s="Subregión Babahoyo">Babahoyo</button></div>
+  <div class="fecha"><span style="font-size:13px;opacity:.85">Cierre del</span><button id="ant" title="Día anterior">◀</button><input type="date" id="fecha" min="2026-01-01" max="2026-10-30" aria-label="Día de cierre"><button id="sig" title="Día siguiente">▶</button></div>
+</header>
+<div class="banner" id="banner"></div>
+<main>
+  <section class="vista on" id="res">
+    <div class="card" style="grid-column:1/-1"><h2>Síntesis del proyecto</h2><p class="sub">Qué problema se abordó, qué se construyó, cómo se probó y qué se recomienda.</p><div id="res-txt"></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>Por qué cayó el SLA: cuadrillas de soporte, carga por cuadrilla y cumplimiento (2023-2026)</h2>
+      <p class="sub">Mensual. Pase el cursor para ver los valores; arrastre la barra inferior para hacer zoom.</p><div id="g-hist" class="gx" style="height:330px"></div></div>
+    <div class="card"><h2>Qué lo sube al 80 % (agosto-octubre de 2026)</h2>
+      <p class="sub">Barra llena: estimación conservadora (SLA real + mejora simulada). Barra clara: nivel simulado. Cuadrillas: la mejor combinación de cada tamaño.</p><div id="g-esc" class="gx" style="height:330px"></div></div>
+    <div class="card"><h2>Cada día de la prueba: real frente a «con el sistema»</h2>
+      <p class="sub">Color por SLA del día. Clic en un día para reproducirlo en «Durante el día».</p><div id="g-cal" class="gx" style="height:350px"></div></div>
+  </section>
+  <section class="vista" id="vivo">
+    <div class="card" style="grid-column:1/-1"><h2>Cuadrillas nuevas en la simulación (cada lado por separado)</h2><p class="sub">Para cada candidata SNL: ninguna, de mañana o de tarde. Bajo cada opción, los puntos de SLA (prueba completa ago-oct) que cambiaría frente a la selección actual de ese lado.</p>
+      <div class="seg-lados"><div><h3 style="color:var(--bad)">Lado sin el sistema</h3><div id="sel-S"></div></div><div><h3 style="color:var(--ok)">Lado con el sistema</h3><div id="sel-C"></div></div></div>
+      <div class="seg-acc" id="sel-acc"></div><div id="vc-efecto" style="margin-top:10px"></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>El día lado a lado: cómo se atendieron los casos</h2><p class="sub" id="lado-sub"></p>
+      <div class="lado"><div><h3 style="color:var(--bad)">Sin el sistema · despacho actual</h3><div class="kp" id="kp-sin"></div><div id="g-est-sin" class="gx" style="height:250px"></div></div>
+      <div><h3 style="color:var(--ok)">Con el sistema</h3><div class="kp" id="kp-con"></div><div id="g-est-con" class="gx" style="height:250px"></div></div></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>Cuadro del día: lo que pasó frente a la simulación</h2><p class="sub" id="cuadro-sub"></p>
+      <div class="lado"><div style="overflow:auto"><table class="tab cmp" id="t-cuadro"></table><p id="solv-cambios" style="font-size:13.5px;line-height:1.5;margin:10px 0 0"></p></div><div id="g-solv" class="gx" style="height:300px"></div></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>Casos por cuadrilla: real, sin el sistema y con el sistema</h2><p class="sub" id="cuad-sub"></p>
+      <div class="lado"><div id="g-cuad" class="gx" style="height:420px"></div><div style="max-height:420px;overflow:auto"><table class="tab cmp" id="t-cuad2"></table></div></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>Casos que cambian de resultado (cumple el SLA ✓ / no cumple ✗)</h2><div id="solv-lista" style="max-height:280px;overflow:auto"></div></div>
+    <div class="card"><h2>Casos recibidos frente al pronóstico</h2><p class="sub" id="lleg-sub"></p><div id="g-llegadas" class="gx" style="height:260px"></div></div>
+    <div class="card"><h2>Casos esperando cuadrilla: sin frente a con el sistema</h2><p class="sub">Incluye casos de los 3 días anteriores que siguen esperando; los cerrados sin visita no entran.</p><div id="g-cola" class="gx" style="height:260px"></div></div>
+    <div class="card"><h2 style="color:var(--bad)">Sin el sistema: casos esperando</h2><p class="sub" id="leyenda-sin"></p><div id="mapa-sin" style="height:360px;border-radius:8px"></div></div>
+    <div class="card"><h2 style="color:var(--ok)">Con el sistema: casos esperando</h2><p class="sub" id="leyenda-con"></p><div id="mapa-con" style="height:360px;border-radius:8px"></div></div>
+    <div class="card"><h2>Atención ahora (con el sistema): primero lo que vence antes</h2><div id="vcola" class="cola" style="max-height:300px"></div></div>
+    <div class="card"><h2>Registro de entrada (API simulada)</h2><p class="sub">Últimos casos recibidos y su resultado en los dos lados.</p><div id="feed" class="cola" style="max-height:300px"></div></div>
+  </section>
+  <section class="vista" id="ub">
+    <div class="card"><h2>Dónde salen los casos y qué tan lejos queda la cuadrilla más cercana</h2><p class="sub">Círculo: casos de 2026 por cantón (tamaño) y su SLA (color). Línea punteada: desde la cuadrilla más cercana (octubre de 2026) si está a más de 12 min. Etiquetas: cuadrillas candidatas.</p><div id="mapa-ub" style="height:480px;border-radius:8px"></div></div>
+    <div class="card"><h2>Ahorro de desplazamiento si se añade una cuadrilla con base en…</h2><p class="sub">Minutos de viaje × casos que se acortan (todas las zonas, 2026). En azul, las bases de las cuadrillas candidatas.</p><div id="g-ahorro" class="gx" style="height:430px"></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>Qué aporta cada cuadrilla candidata (prueba agosto-octubre)</h2><p class="sub">Ordenadas por su aporte con el sistema. Estimación conservadora: SLA real + mejora simulada. Para verlas día a día, use «Durante el día».</p><div id="ub-lectura"></div>
+      <h2 style="margin-top:14px">Mejor combinación para cada número de cuadrillas</h2><table class="tab" id="t-ub2"></table></div>
+  </section>
+  <section class="vista" id="cier">
+    <div class="card" style="grid-column:1/-1"><h2>Flujo de los casos del día</h2><p class="sub" id="sankey-sub"></p><div id="g-sankey" class="gx" style="height:230px"></div></div>
+    <div class="card" style="grid-column:1/-1"><div class="kp" id="kp-cier"></div></div>
+    <div class="card"><h2>Por zona</h2><p class="sub" id="zona-sub"></p><table class="tab" id="t-zona"></table></div>
+    <div class="card"><h2>Cuadrillas que finalizaron casos ese día</h2><p class="sub">Solo aparecen las cuadrillas con al menos un caso HOME finalizado en campo (los registros no indican quién estuvo de turno sin casos, ni la carga corporativa). En domingos y feriados son pocas.</p><div style="max-height:360px;overflow:auto"><table class="tab" id="t-cuad"></table></div></div>
+    <div class="card"><h2>Pendientes que pasan a mañana (reprogramados)</h2><p class="sub" id="pend-sub"></p><div style="max-height:360px;overflow:auto"><table class="tab" id="t-pend"></table></div></div>
+    <div class="card"><h2>Causas atendidas y cierres sin visita</h2><p class="sub">Causa registrada al finalizar en campo (las 6 más frecuentes) y motivo de los casos cerrados sin visita.</p><div id="causas"></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>Abiertos frente a atendidos a lo largo del día (acumulado)</h2><p class="sub">Azul: casos abiertos desde las 00:00. Verde: casos atendidos en campo desde las 00:00 (incluye los abiertos el día anterior). El área rosada entre ambas es la carga que se va acumulando sin atender.</p><div id="g-cier2" class="gx" style="height:260px"></div></div>
+  </section>
+  <section class="vista" id="plan">
+    <div class="card" style="grid-column:1/-1;border-left:5px solid var(--pri)" id="arrastre"></div>
+    <div class="card" style="grid-column:1/-1"><h2>Cuadrillas disponibles para el plan</h2><p class="sub" id="disp-sub"></p><div id="disp-grupos" class="disp-grupos"></div><div id="disp-imp" style="margin-top:10px"></div></div>
+    <div class="card"><h2>Demanda prevista frente a capacidad, por zona</h2>
+      <p class="sub">Barra: casos previstos para el día (TimesFM, emitido el día anterior). Línea: hasta el cuantil 0,9. Rombo: capacidad de las cuadrillas con base en la zona (casos/día). Las zonas sin base propia dependen de cuadrillas cercanas.</p>
+      <svg id="g-zonas" viewBox="0 0 600 300" width="100%" role="img" aria-label="Demanda y capacidad por zona"></svg>
+      <div class="leyenda"><span><span class="pt" style="background:#9db8d6"></span>Previsto</span><span>│ Hasta el cuantil 0,9</span><span>◆ Capacidad</span><span id="ley-real"></span></div></div>
+    <div class="card"><h2>Movilización de cuadrillas de apoyo</h2>
+      <p class="sub">Regla validada en la prueba en sombra: si la demanda prevista de la subregión (cuantil 0,9) supera el percentil 75 de los 28 días anteriores, se moviliza 1 cuadrilla de apoyo desde el inicio de la jornada. La carga del día se muestra como referencia.</p>
+      <div class="reco" id="reco"></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>Asignaciones sugeridas en este momento</h2>
+      <p class="sub" id="asig-sub"></p><div id="asig"></div><div id="linea-tiempo" class="tl"></div></div>
+    <div class="card rev" id="rev" style="grid-column:1/-1;border:2px solid #c99a06"><h2 style="color:#8a6a00">Evaluación del día en la prueba en sombra: ¿qué habría cambiado?</h2><p class="sub">Prueba en sombra: agosto-octubre de 2026, con el modelo y las reglas congelados el 31 de julio (ajuste: enero-julio). En la operación real, esta evaluación se conoce al cierre del día.</p><div id="rev-cont"></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>Llegadas previstas por hora y cuadrillas en turno</h2>
+      <p class="sub">Área: llegadas previstas por hora (pronóstico del día × perfil horario 2023-2025 del mismo día de la semana). Línea discontinua: cuadrillas en turno (mañana 07:30-17:00; tarde, 3 SNL, 11:00-20:00). Sombreado: franja crítica 08:00-12:00.</p>
+      <svg id="g-horas" viewBox="0 0 1000 260" width="100%" role="img" aria-label="Llegadas por hora"></svg>
+      <div class="leyenda"><span><span class="pt" style="background:#0b4f8c"></span>Previsto</span><span><span class="pt" style="background:#cfe0f2"></span>Hasta el cuantil 0,9</span><span>- - - Cuadrillas en turno (eje derecho)</span><label style="display:none"><input type="checkbox" id="ver-real"></label><span id="ley-real-h"></span></div></div>
+  </section>
+  <section class="vista" id="func">
+    <div class="card" style="grid-column:1/-1"><h2 id="func-tit">Prueba en sombra</h2>
+      <p class="sub">Cada día, el sistema decidió solo con los datos hasta la noche anterior (modelo y reglas congelados el 31 de julio) y se comparó con lo que realmente pasó, con las cuadrillas que trabajaron ese día. Toda la sucursal. Rango: estimación conservadora (SLA real + mejora simulada) – nivel simulado.</p>
+      <div class="kp" id="kp-func"></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>SLA de cada día: real frente a «con el sistema»</h2><p class="sub" id="dias-sub"></p><div id="g-dias" class="gx" style="height:300px"></div></div>
+    <div class="card"><h2>¿Qué se necesita para llegar al 80 %?</h2><p class="sub">Para cada número de cuadrillas nuevas, la mejor combinación de las candidatas.</p><table class="tab" id="t-esc"></table></div>
+    <div class="card"><h2>¿Acertó el sistema?</h2><p class="sub">Pronóstico y alerta de demanda alta en los días de la prueba.</p><div id="t-aci"></div></div>
+    <div class="card" style="grid-column:1/-1" id="eval-extra"></div>
+  </section>
+  <section class="vista" id="desp">
+    <div class="card" style="position:relative"><h2>Mapa de casos y cuadrillas</h2>
+      <p class="sub">Casos según su margen (tiempo que sobra si se asigna ya la cuadrilla disponible más cercana). Cuadrillas en su última ubicación conocida. Seleccione un caso para ver las opciones.</p>
+      <div id="mapa"></div><div class="aviso-mapa" id="aviso">Sin conexión: el fondo de calles no está disponible.</div>
+      <div class="leyenda"><span><span class="pt" style="background:var(--bad)"></span>salvable, margen &lt; 1 h</span><span><span class="pt" style="background:var(--ok)"></span>salvable, margen ≥ 1 h</span>
+        <span><span class="pt" style="background:#8795a1"></span>ya no llega a tiempo</span><span>Número: casos en el mismo punto</span>
+        <span><span class="lbl-cu disp">SUC QVD SNL 01</span> disponible</span><span><span class="lbl-cu">SUC QVD SNL 02</span> ocupada</span></div></div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card"><h2>Así se habría priorizado: primero lo que todavía se puede salvar</h2><p class="sub" id="cola-sub"></p><div class="cola" id="cola"></div>
+        <div class="decision" id="decision">Seleccione un caso para evaluar la asignación.</div></div>
+      <div class="card"><h2>Cuadrillas</h2><p class="sub">Disponible · ocupada (libre en X min) · fuera de turno</p><div class="rail" id="rail"></div></div>
+    </div>
+  </section>
+  <p class="nota">Prototipo del TFM con datos reales anonimizados de Telconet (enero-octubre de 2026): sin identificadores de caso ni de cliente; coordenadas generalizadas a ~1 km. Pronóstico: TimesFM 2.5. Tiempos de viaje: modelo calibrado con rutas medidas (error medio <span id="err-viaje"></span>). Gráficos: Apache ECharts (Apache-2.0). Duración típica de la reparación: /*DUR*/ h (no es predecible al abrir el caso). Mapa base: © Esri. Librería: Leaflet (BSD-2).</p>
+</main>
+<div id="flot" class="flot-fondo" hidden><div class="flot" role="dialog" aria-modal="true"><div class="flot-cab"><b id="flot-tit"></b><button id="flot-todas">Marcar todas</button><button id="flot-ninguna">Desmarcar todas</button><button id="flot-x" class="pri">Listo</button></div><div class="flot-cuerpo" id="flot-cuerpo"></div></div></div>
+<script>/*LEAFLET_JS*/</script>
+<script>/*ECHARTS_JS*/</script>
+<script>
+const DATOS = /*DATOS*/null;
+const P = DATOS.params, DUR = P.dur_tipica_h, CAN = DATOS.cantones, MINS = DATOS.minutos;
+const ES = (n, d = 1) => (n ?? 0).toLocaleString("es-EC", {maximumFractionDigits: d, minimumFractionDigits: d});
+const E0 = n => Math.round(n ?? 0).toLocaleString("es-EC");
+const $ = s => document.querySelector(s);
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const corto = q => q.replace("SUC ", "");
+const IDX = Object.fromEntries(CAN.map((c, i) => [c.n, i]));
+const fechas = Object.keys(DATOS.dias).sort();
+const st = {hoy: "2026-10-25", fecha: "2026-10-26", t: 660, sub: "", vista: "res", sel: null, timer: null, revelar: true, mom: 450, seguir: true, vt: 600, vvel: 15, vtimer: null, selCuad: []};
+const siguiente = f => fechas[fechas.indexOf(f) + 1];
+const ponerHoy = h => { if (DATOS.dias[h] && siguiente(h)) { st.hoy = h; st.fecha = siguiente(h); $("#fecha").value = h; st.sel = null; st.revelar = true; } };
+const INTERVALO = 30;
+const MOMENTOS = [[-120, "22:00 día anterior", "Coordinación vespertina (cierre de turno)"], [420, "07:00", "STANDBY (casos de la madrugada)"], [450, "07:30", "Coordinación matutina (cuadrillas operativas)"]]
+  .concat(Array.from({length: Math.floor((1200 - 450) / INTERVALO)}, (_, k) => { const m = 450 + (k + 1) * INTERVALO; return [m, hhmm(m), m < 1020 ? "Actualización del plan (coordinación matutina)" : "Actualización del plan (coordinación vespertina)"]; }));
+const SOM = DATOS.sombra;
+const ayer = f => { const d = new Date(f + "T12:00:00"); d.setDate(d.getDate() - 1); return d.toLocaleDateString("es-EC", {weekday: "long", day: "numeric", month: "long"}); };
+const largo = f => new Date(f + "T12:00:00").toLocaleDateString("es-EC", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+const enPrueba = f => !!(SOM.dias[f]);
+const dia = () => DATOS.dias[st.fecha];
+const dow = () => (new Date(st.fecha + "T12:00:00").getDay() + 6) % 7;
+const zonasSub = () => DATOS.zonas.filter(z => !st.sub || (st.sub === "Subregión Quevedo" ? !/Babahoyo/.test(z) : /Babahoyo/.test(z)));
+const enSub = i => !st.sub || (CAN[i] && CAN[i].sub === st.sub);
+
+// horas hábiles (08:00-20:00) entre dos instantes en minutos desde las 00:00 del día seleccionado
+function habiles(a, b) {
+  if (b < a) return -habiles(b, a);
+  let tot = 0;
+  for (let d = Math.floor(a / 1440); d <= Math.floor(b / 1440); d++) {
+    const ini = Math.max(a, d * 1440 + 480), fin = Math.min(b, d * 1440 + 1200);
+    if (fin > ini) tot += fin - ini;
+  }
+  return tot / 60;
+}
+
+// ---------- estado del día en el instante t
+function cuadrillas(t) {
+  const lab = dow() < 5;
+  return qPlan().map(([cod, tipo, base, turno, fins, cants]) => {
+    let k = -1; fins.forEach((f, i) => { if (f <= t) k = i; });
+    const sig = fins.find(f => f > t);
+    const ocupada = sig !== undefined && sig - t <= 90;
+    const enTurno = turno === "T" ? t >= 660 && t <= 1200 : t >= 450 && t <= 1020 && (tipo !== "STN" || lab);
+    const ubic = k >= 0 && cants[k] >= 0 ? cants[k] : IDX[base];
+    return {cod, tipo, base, turno, enTurno, ocupada, libreEn: ocupada ? sig - t : 0, hechos: k + 1, ubic, sub: CAN[IDX[base]] ? CAN[IDX[base]].sub : "-"};
+  });
+}
+function pendientes(t) {
+  return dia().c.map(([ap, fin, lim, ci, lat, lon], i) => ({id: dia().ids[i], ap, fin, lim, ci, lat, lon}))
+    .filter(c => c.ap <= t && (c.fin === null || c.fin > t) && c.ci >= 0)
+    .map(c => ({...c, edad: (t - c.ap) / 60, restante: habiles(t, c.lim)}));
+}
+function opciones(c, t, qs) {
+  return qs.filter(q => q.enTurno && q.sub === CAN[c.ci].sub).map(q => {
+    const viaje = MINS[q.ubic][c.ci], espera = q.libreEn;
+    const finEst = t + espera + viaje + DUR * 60;
+    return {q, viaje, espera, total: (espera + viaje) / 60 + DUR, margen: (c.lim - finEst) / 60};
+  }).sort((a, b) => a.total - b.total);
+}
+function cola(t) {
+  const qs = cuadrillas(t);
+  return pendientes(t).filter(c => enSub(c.ci)).map(c => {
+    const op = opciones(c, t, qs);
+    const m = op.length ? op[0].margen : -99;
+    return {...c, op, margen: m, cat: m < 0 ? "no" : m < 1 ? "urg" : "sal"};
+  }).sort((a, b) => (a.cat === "no") - (b.cat === "no") || (a.cat === "no" ? (a.op[0] ? a.op[0].viaje : 999) - (b.op[0] ? b.op[0].viaje : 999) : a.margen - b.margen));
+}
+
+// ---------- controles
+$("#fecha").value = st.hoy;
+$("#fecha").onchange = e => { ponerHoy(e.target.value); todo(); };
+const mover = k => { const i = fechas.indexOf(st.hoy) + k; if (i >= 0 && i < fechas.length - 1) { ponerHoy(fechas[i]); todo(); } };
+$("#ant").onclick = () => mover(-1); $("#sig").onclick = () => mover(1);
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  st.vista = b.dataset.v; document.querySelectorAll(".vista").forEach(v => v.classList.toggle("on", v.id === st.vista));
+  todo(); if (st.vista === "desp" && mapa) setTimeout(() => mapa.invalidateSize(), 50);
+});
+document.querySelectorAll("#subs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#subs button").forEach(x => x.classList.toggle("on", x === b)); st.sub = b.dataset.s; st.sel = null; todo(); encuadrar();
+});
+$("#ver-real").onchange = () => plan();
+const met = (v, t) => `<div class="met"><b>${v}</b><span>${t}</span></div>`;
+
+// ---------- plan del día
+const MARGEN = {SNL: P.margen, STN: P.margen};
+const capCuad = tipo => (P.cap_tipo[tipo] || 1) + (MARGEN[tipo] || 0);
+const pron = (f, z) => (DATOS.pron[f] && DATOS.pron[f][z]) || [0, 0];
+const exigente = (f, zs) => zs.reduce((a, z) => a + pron(f, z)[0], 0) + Math.sqrt(zs.reduce((a, z) => a + (pron(f, z)[1] - pron(f, z)[0]) ** 2, 0));
+const zonasDe = s => DATOS.zonas.filter(z => s === "Subregión Quevedo" ? !/Babahoyo/.test(z) : /Babahoyo/.test(z));
+function capacidad() {
+  const cap = Object.fromEntries(DATOS.zonas.map(z => [z, 0]));
+  qPlan().forEach(([cod, tipo, base]) => { const c = CAN[IDX[base]]; if (c && disponible(cod)) cap[c.zona] += capCuad(tipo); });
+  return cap;
+}
+function reglaRefuerzo(s) {
+  const zs = zonasDe(s), todas = Object.keys(DATOS.pron).sort(), i = todas.indexOf(st.fecha);
+  const serie = f => zs.reduce((a, z) => a + pron(f, z)[1], 0);
+  const prev = todas.slice(Math.max(0, i - 28), i).map(serie).sort((a, b) => a - b);
+  const p75 = prev.length ? prev[Math.floor(0.75 * (prev.length - 1))] + (prev[Math.ceil(0.75 * (prev.length - 1))] - prev[Math.floor(0.75 * (prev.length - 1))]) * ((0.75 * (prev.length - 1)) % 1) : Infinity;
+  return {valor: serie(st.fecha), p75, activar: serie(st.fecha) > p75};
+}
+function plan() {
+  if (st.seguir) st.mom = momentoDe(horaEcuador());
+  const zs = zonasSub(), cap = capacidad(), W = 600, x0 = 150, xT = 470;
+  const realZ = z => ((dia().lleg || {})[z] || []).reduce((a, b) => a + b, 0);
+  const mx = Math.max(...zs.map(z => Math.max(pron(st.fecha, z)[1], cap[z], realZ(z)))) * 1.05 || 1;
+  const X = v => x0 + v / mx * (xT - x0 - 14), fila = 270 / zs.length;
+  let s = `<line x1="${x0}" y1="8" x2="${x0}" y2="${fila * zs.length + 8}" stroke="#c8d0d9"/>`;
+  zs.forEach((z, i) => {
+    const [p, q] = pron(st.fecha, z), cy = 10 + i * fila + fila / 2, h = Math.min(22, fila * .5), def = q > cap[z];
+    s += `<text x="${x0 - 8}" y="${cy + 4}" text-anchor="end" font-size="12.5">${z}</text>
+      <rect x="${x0}" y="${cy - h / 2}" width="${X(p) - x0}" height="${h}" rx="3" fill="${def ? "#e9a3a3" : "#9db8d6"}"/>
+      <line x1="${X(p)}" y1="${cy}" x2="${X(q)}" y2="${cy}" stroke="#33414f" stroke-width="1.5"/><line x1="${X(q)}" y1="${cy - 6}" x2="${X(q)}" y2="${cy + 6}" stroke="#33414f" stroke-width="1.5"/>
+      <path d="M${X(cap[z])} ${cy - 8} l7 8 l-7 8 l-7 -8 z" fill="#0b4f8c"/>
+      <text x="${xT}" y="${cy - 2}" font-size="12">${ES(p)} <tspan fill="#5b6877">(hasta ${ES(q)})</tspan></text>
+      <text x="${xT}" y="${cy + 13}" font-size="12" fill="#0b4f8c">capacidad ${E0(cap[z])}</text>`;
+    if ($("#ver-real").checked) s += `<circle cx="${X(realZ(z))}" cy="${cy}" r="5" fill="#fff" stroke="#c62f2f" stroke-width="2.5"><title>Llegaron ${realZ(z)}</title></circle>`;
+  });
+  $("#g-zonas").setAttribute("viewBox", `0 0 ${W} ${fila * zs.length + 16}`);
+  $("#g-zonas").innerHTML = s;
+  $("#ley-real").innerHTML = $("#ver-real").checked ? `<span class="pt" style="background:#fff;border:2px solid #c62f2f"></span>Llegadas reales del día` : "";
+  const subs = st.sub ? [st.sub] : ["Subregión Quevedo", "Subregión Babahoyo"];
+  const mo = MOMENTOS.find(m => m[0] === st.mom), hIni = Math.max(0, Math.floor(st.mom / 60));
+  const pend = pendientes(st.mom).filter(c => c.edad <= 72);
+  const cuota = z => ((DATOS.perfil[z] || {})[dow()] || []).slice(hIni, 20).reduce((x, y) => x + y, 0);
+  const restoPrev = zz => zz.reduce((a, z) => a + pron(st.fecha, z)[0] * cuota(z), 0) +
+    Math.sqrt(zz.reduce((a, z) => a + ((pron(st.fecha, z)[1] - pron(st.fecha, z)[0]) * cuota(z)) ** 2, 0));
+  $("#reco").innerHTML = `<p class="sub" style="margin:0 0 6px"><b>${mo[2]}</b> · ${mo[1]}</p>` + subs.map(s => {
+    const zz0 = zonasDe(s), cap0 = zz0.reduce((a, z) => a + cap[z], 0), pd = pend.filter(c => CAN[c.ci].sub === s).length;
+    const carga = pd + restoPrev(zz0), r0 = reglaRefuerzo(s);
+    const zmax0 = zz0.map(z => ({z, g: pron(st.fecha, z)[1] - cap[z]})).sort((a, b) => b.g - a.g)[0];
+    return `<div class="it ${r0.activar ? "al" : "ok"}"><b>${s}: ${r0.activar ? `día de demanda alta → movilizar 1 cuadrilla de apoyo desde las 07:30, hacia ${zmax0.z}` : "demanda habitual → sin cuadrilla de apoyo"}.</b>
+      Demanda prevista (cuantil 0,9): ${E0(r0.valor)} casos; lo habitual en los últimos 28 días (percentil 75): ${E0(r0.p75)}.<br>
+      <span style="color:var(--mut)">Carga del día: ${pd} pendientes ahora + ${E0(restoPrev(zz0))} llegadas previstas hasta las 20:00 (escenario exigente) · capacidad de las cuadrillas disponibles: ${E0(cap0)} casos.</span></div>`;
+  }).join("") + `<!--fin-->`;
+  asignaciones(pend);
+  lineaTiempo();
+  $("#rev").classList.toggle("on", st.revelar);
+  if (st.revelar) revelacion();
+  planHoras();
+}
+// Asignaciones del plan en el momento elegido (reglas del coordinador, 21-nov-2026):
+//  1) casos en orden: salvables de menor margen primero; los que ya no llegan, al final;
+//  2) si alguna cuadrilla llega a tiempo, la que MENOS se desplaza de más (concentra: quien ya va a una zona toma el
+//     siguiente caso de esa zona); desempate: la que termina antes;
+//  3) si ninguna llega a tiempo: la cuadrilla aún sin asignación más cercana (no se encadenan viajes largos);
+//  4) prioridad por tipo: SNL, STN, INT; construcción, instalaciones y cajas solo si hace falta (+40 min equivalentes).
+const PEN_TIPO = tipo => ["SNL", "STN", "INT"].includes(tipo) ? 0 : 40;
+const MAX_CASOS = 3;
+function planAsignacion(t0, casosIn) {
+  const tRef = Math.max(t0, 450);
+  const qs = cuadrillas(tRef).filter(q => disponible(q.cod) && (!st.sub || q.sub === st.sub) && (q.tipo !== "STN" || dow() < 5) &&
+    (t0 < 450 ? q.turno === "M" : q.enTurno));
+  const est = qs.map(q => ({q, loc: q.ubic, libre: tRef + (q.ocupada ? q.libreEn : 0), lista: []}));
+  const margen0 = c => { const v = est.filter(e => e.q.sub === CAN[c.ci].sub).map(e => e.libre + MINS[e.loc][c.ci] + DUR * 60);
+    return v.length ? (c.lim - Math.min(...v)) / 60 : -99; };
+  const casos = casosIn.filter(c => enSub(c.ci)).map(c => ({...c, margen: margen0(c)}))
+    .sort((a, b) => (a.margen < 0) - (b.margen < 0) || a.margen - b.margen);
+  const resto = [], diferidos = [];
+  const candidatos = c => est.filter(e => e.q.sub === CAN[c.ci].sub && e.lista.length < MAX_CASOS).map(e => {
+    const viaje = MINS[e.loc][c.ci], fin = e.libre + viaje + DUR * 60;
+    return {e, viaje, fin, llega: fin <= c.lim, coste: viaje + PEN_TIPO(e.q.tipo)};
+  });
+  const poner = (c, x) => { x.e.lista.push({...c, llega: x.llega, viaje: x.viaje, fin: x.fin}); x.e.libre = x.fin; x.e.loc = c.ci; };
+  // Pasada 1: solo los casos que alguna cuadrilla atiende a tiempo (la que menos se desplaza de más)
+  casos.forEach(c => {
+    const el = candidatos(c).filter(x => x.llega).sort((a, b) => a.coste - b.coste || a.fin - b.fin)[0];
+    if (el) poner(c, el); else diferidos.push(c);
+  });
+  // Pasada 2: los que ya no llegan, al final; primero cuadrillas sin casos (la más cercana), luego la menos cargada
+  diferidos.forEach(c => {
+    const cand = candidatos(c);
+    const el = cand.filter(x => x.e.lista.length === 0).sort((a, b) => a.coste - b.coste)[0] ||
+               cand.sort((a, b) => a.e.lista.length - b.e.lista.length || a.coste - b.coste)[0];
+    if (el) poner(c, el); else resto.push(c);
+  });
+  return {est, resto, casos};
+}
+function asignaciones(pend) {
+  const ant = MOMENTOS[Math.max(0, MOMENTOS.findIndex(m => m[0] === st.mom) - 1)][0];
+  const previos = new Set(st.mom > ant ? pendientes(ant).map(c => c.id) : []);
+  const {est, resto, casos} = planAsignacion(st.mom, pend);
+  const usadas = est.filter(e => e.lista.length), libresN = est.filter(e => !e.lista.length).length;
+  const nuevos = casos.filter(c => !previos.has(c.id)).length;
+  const salv = casos.filter(c => c.margen >= 0).length, cumplen = usadas.reduce((a, e) => a + e.lista.filter(x => x.llega).length, 0);
+  $("#asig-sub").innerHTML = `<b>${casos.length} casos pendientes</b> a las ${hhmm(((st.mom % 1440) + 1440) % 1440)}${st.mom < 0 ? " del día anterior" : ""}` +
+    (st.mom > -120 ? ` (${nuevos} nuevos desde la actualización anterior)` : "") +
+    ` · ${est.length} cuadrillas disponibles en el plan · <b>${cumplen} de ${casos.length}</b> casos llegarían dentro del SLA con este plan (${salv} eran salvables) · ${libresN} cuadrillas quedan libres para lo que vaya entrando`;
+  const tipoTxt = q => ["SNL", "STN", "INT"].includes(q.tipo) ? "" : " <span class=\"chip c-no\">apoyo</span>";
+  $("#asig").innerHTML = (usadas.length ? `<div class="rail" style="max-height:none">${usadas.map(e =>
+    `<div class="cu ${e.lista.every(x => x.llega) ? "disp" : "ocu"}"><b>${corto(e.q.cod)}</b>${tipoTxt(e.q)} · sale de ${CAN[e.q.ubic].n.toLowerCase()}<br>${e.lista.map((c, i) =>
+      `${i + 1}) caso #${c.id} · ${CAN[c.ci].n.toLowerCase()}${previos.size && !previos.has(c.id) ? " <b>(nuevo)</b>" : ""} · ${c.llega ? `llega con ${ES((c.lim - c.fin) / 60)} h de margen` : "<span style=\"color:var(--bad)\">fuera de plazo: atender sin desplazar otros</span>"}`).join("<br>")}</div>`).join("")}</div>` : `<p class="sub">Sin casos pendientes para asignar.</p>`) +
+    (resto.length ? `<p class="sub" style="margin-top:8px">${resto.length} casos quedan para la siguiente actualización (todas las cuadrillas con ${MAX_CASOS} casos).</p>` : "") +
+    (usadas.length ? `<button class="btnrev" style="background:#0b4f8c;margin-top:8px" id="copiar">Copiar mensajes para las cuadrillas</button>` : "");
+  const btn = $("#copiar");
+  if (btn) btn.onclick = () => {
+    const txt = usadas.map(e => `${corto(e.q.cod)}: ` + e.lista.map((c, i) => `${i + 1}) caso #${c.id} en ${CAN[c.ci].n}`).join("; ")).join("\n");
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { btn.textContent = "Mensajes copiados"; }, () => { btn.textContent = "Copie manualmente: " + txt; });
+  };
+}
+// ---------- Línea de tiempo del plan, sincronizada con la hora de Ecuador
+function horaEcuador() {
+  const p = new Intl.DateTimeFormat("en-GB", {timeZone: "America/Guayaquil", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date());
+  return +p.find(x => x.type === "hour").value * 60 + +p.find(x => x.type === "minute").value;
+}
+function momentoDe(min) {
+  if (min >= 1320 || min < MOMENTOS[1][0]) return MOMENTOS[0][0];
+  let m = MOMENTOS[0][0]; MOMENTOS.forEach(x => { if (x[0] <= min) m = x[0]; }); return m;
+}
+const turnoDe = m => /cierre de turno/.test(m[2]) ? ["Vespertino (noche anterior)", "#5b6877"] : /STANDBY/.test(m[2]) ? ["STANDBY", "#8a6a00"] : /matutina/.test(m[2]) ? ["Matutino 07:30-17:00", "#0b4f8c"] : ["Vespertino 17:00-23:00", "#6a3d9a"];
+function lineaTiempo() {
+  const n = MOMENTOS.length, i = Math.max(0, MOMENTOS.findIndex(m => m[0] === st.mom)), mo = MOMENTOS[i], hEc = horaEcuador(), g = [];
+  MOMENTOS.forEach(m => { const [nom, col] = turnoDe(m); if (!g.length || g[g.length - 1].nom !== nom) g.push({nom, col, n: 0}); g[g.length - 1].n++; });
+  const cab = k => `<b>${MOMENTOS[k][1]}</b> · ${MOMENTOS[k][2]}`;
+  $("#linea-tiempo").innerHTML = `<div class="tl-cab"><span style="font-weight:700;color:var(--pri)">Línea de tiempo del plan</span><span id="tl-txt">${cab(i)}</span><button class="tl-b" id="tl-menos">◀ Revisión anterior</button><button class="tl-b" id="tl-mas">Revisión siguiente ▶</button>
+      <label><input type="checkbox" id="seguir" ${st.seguir ? "checked" : ""}> Seguir la hora de Ecuador (ahora ${hhmm(hEc)})</label></div>
+    <input type="range" id="tl" min="0" max="${n - 1}" step="1" value="${i}" aria-label="Momento del plan">
+    <div class="tl-bandas">${g.map(x => `<span style="flex:${x.n};background:${x.col}" title="${x.nom}">${x.nom}</span>`).join("")}</div>
+    <div class="tl-marcas">${MOMENTOS.map((m, k) => (k === 0 || k === n - 1 || (m[0] % 120 === 0 && m[0] > 450)) ? `<span style="left:${k / (n - 1) * 100}%;transform:translateX(${k === 0 ? "0" : k === n - 1 ? "-100%" : "-50%"})">${m[1].replace(" día anterior", " (noche ant.)")}</span>` : "").join("")}</div>
+    <p class="sub" style="margin:6px 0 0">La fecha es la del plan elegido; la hora sigue el reloj de Ecuador (America/Guayaquil) y las asignaciones se rehacen solas en cada revisión de ${INTERVALO} min. Mover la línea deja de seguir el reloj.</p>`;
+  $("#tl").oninput = e => { $("#tl-txt").innerHTML = cab(+e.target.value); };
+  $("#tl").onchange = e => { st.seguir = false; st.mom = MOMENTOS[+e.target.value][0]; todo(); };
+  $("#seguir").onchange = e => { st.seguir = e.target.checked; todo(); };
+  $("#tl-menos").onclick = () => { st.seguir = false; st.mom = MOMENTOS[Math.max(0, i - 1)][0]; todo(); };
+  $("#tl-mas").onclick = () => { st.seguir = false; st.mom = MOMENTOS[Math.min(n - 1, i + 1)][0]; todo(); };
+}
+const ES1 = v => v == null ? "—" : ES(v) + " %";
+const llegZ = (f, z) => ((DATOS.dias[f].lleg || {})[z] || []).reduce((a, b) => a + b, 0);
+function revelacion() {
+  const s = SOM.dias[st.fecha], d = dia();
+  const subs = st.sub ? [st.sub] : ["Subregión Quevedo", "Subregión Babahoyo"];
+  const filas = subs.map(sb => {
+    const zz = zonasDe(sb), p = zz.reduce((a, z) => a + pron(st.fecha, z)[0], 0), q = exigente(st.fecha, zz);
+    const real = zz.reduce((a, z) => a + llegZ(st.fecha, z), 0);
+    const r = s && s.refuerzo ? s.refuerzo[sb] : null;
+    const col = {"acierto": "c-ok", "día tranquilo bien previsto": "c-ok", "falsa alarma": "c-no", "no detectado": "c-urg"};
+    return `<tr><td>${sb.replace("Subregión ", "")}</td><td>${ES(p)} (hasta ${ES(q)})</td><td><b>${real}</b></td>
+      <td><span class="chip ${real <= q ? "c-ok" : "c-urg"}">${real <= q ? "dentro del rango" : "por encima del rango"}</span></td>
+      <td>${r ? `<span class="chip ${col[r.resultado]}">${r.resultado}</span>` : "—"}</td></tr>`;
+  }).join("");
+  let sla = `<p class="sub">Día del periodo de ajuste: no forma parte de la prueba en sombra.</p>`;
+  if (V3.dias[st.fecha]) {
+    const sb = st.sub || null, f = st.fecha, real = sb && s ? s.sub[sb].real : d.s, act = slaDiaCombo(f, "ninguna", "s", sb);
+    const c1 = v => v == null || act == null ? null : Math.min(100, real + (v - act));
+    const m1 = mejor(1, "con_sistema")[0], m2 = mejor(2, "con_sistema")[0], sT = mejor(NB, "sin_sistema")[0];
+    const it = [[slaDiaCombo(f, "ninguna", "c", sb), "con el sistema, sin cuadrillas nuevas", "var(--pri)"], [slaDiaCombo(f, m1, "c", sb), "sistema + " + m1, "var(--ok)"],
+      [slaDiaCombo(f, m2, "c", sb), "sistema + " + m2, "var(--ok)"], [slaDiaCombo(f, sT, "s", sb), `solo las ${NB} cuadrillas, sin el sistema`, "#8a6a00"]];
+    sla = `<div class="kp" style="margin-top:10px"><div><b style="color:var(--bad)">${ES1(real)}</b><span>SLA real del día${sb ? "" : ` (${d.n} casos)`}, sin el sistema</span></div>` +
+      it.map(([v, tx, col]) => `<div><b style="color:${col}">${ES1(c1(v))} – ${ES1(v)}</b><span>${tx}</span></div>`).join("") + `</div>
+      <p class="sub" style="margin-top:6px">Rango: estimación conservadora (SLA real + mejora simulada) – nivel simulado. El despacho actual simulado da ${ES1(act)} ese día. Un solo día tiene mucha variabilidad: la conclusión se apoya en los ${diasPrueba.length} días de la prueba (pestaña Evidencia).</p>`;
+  }
+  $("#rev-cont").innerHTML = `<table class="tab"><tr><th>Subregión</th><th>Previsto la noche anterior (escenario exigente)</th><th>Llegaron</th><th>¿Acertó el pronóstico?</th><th>¿Acertó la alerta de demanda alta?</th></tr>${filas}</table>${sla}`;
+}
+function planHoras() {
+  const zs = zonasSub(), W = 1000, x0 = 46, y0 = 225, hs = [...Array(17).keys()].map(i => i + 6), dw = dow();
+  const pz = (z, h) => (DATOS.perfil[z] && DATOS.perfil[z][dw]) ? DATOS.perfil[z][dw][h] : 0;
+  const p = hs.map(h => zs.reduce((a, z) => a + pron(st.fecha, z)[0] * pz(z, h), 0));
+  const q = hs.map(h => zs.reduce((a, z) => a + pron(st.fecha, z)[1] * pz(z, h), 0));
+  const r = hs.map(h => zs.reduce((a, z) => a + (((dia().lleg || {})[z] || [])[h] || 0), 0));
+  const lab = dw < 5;
+  const enTurno = hs.map(h => qPlan().filter(([cod, tipo, base, turno]) => disponible(cod) && (!st.sub || (CAN[IDX[base]] && CAN[IDX[base]].sub === st.sub)) &&
+    (turno === "T" ? h + .5 >= 11 && h + .5 < 20 : h + .5 >= 7.5 && h + .5 < 17 && (tipo !== "STN" || lab))).length);
+  const ver = $("#ver-real").checked, mx = Math.max(...q, ...(ver ? r : [0]), 1) * 1.15, mc = Math.max(...enTurno, 1) * 1.15;
+  const X = i => x0 + i * (W - x0 - 46) / (hs.length - 1), Y = v => y0 - v / mx * (y0 - 15), Yc = v => y0 - v / mc * (y0 - 15);
+  let s = `<rect x="${X(2)}" y="12" width="${X(6) - X(2)}" height="${y0 - 12}" fill="#fdf0e6"/><text x="${X(2) + 6}" y="26" font-size="12" fill="#b25b05">Franja crítica 08:00-12:00</text>`;
+  for (let k = 0; k <= 4; k++) { const v = mx / 1.15 * k / 4; s += `<line x1="${x0}" x2="${W - 46}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8edf2"/><text x="${x0 - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end">${ES(v)}</text>`; }
+  for (let k = 0; k <= 4; k++) { const v = Math.round(mc / 1.15 * k / 4); s += `<text x="${W - 40}" y="${Yc(v) + 4}" font-size="11" fill="#1f8a4c">${v}</text>`; }
+  s += `<path d="M${hs.map((h, i) => `${X(i)},${Y(q[i])}`).join(" L")} L${hs.map((h, i) => `${X(hs.length - 1 - i)},${Y(p[hs.length - 1 - i])}`).join(" L")} Z" fill="#cfe0f2"/>
+    <polyline points="${hs.map((h, i) => `${X(i)},${Y(p[i])}`).join(" ")}" fill="none" stroke="#0b4f8c" stroke-width="2.5"/>
+    <polyline points="${hs.map((h, i) => `${X(i)},${Yc(enTurno[i])}`).join(" ")}" fill="none" stroke="#1f8a4c" stroke-width="2" stroke-dasharray="5 4"/>`;
+  if (ver) { s += `<polyline points="${hs.map((h, i) => `${X(i)},${Y(r[i])}`).join(" ")}" fill="none" stroke="#c62f2f" stroke-width="1.2" stroke-opacity=".6"/>`;
+    hs.forEach((h, i) => { s += `<circle cx="${X(i)}" cy="${Y(r[i])}" r="4" fill="#c62f2f"><title>${String(h).padStart(2, "0")}h: ${r[i]} casos reales</title></circle>`; }); }
+  hs.forEach((h, i) => { s += `<text x="${X(i)}" y="${y0 + 16}" font-size="11" text-anchor="middle">${String(h).padStart(2, "0")}h</text>`; });
+  s += `<text x="${x0}" y="12" font-size="11">casos por hora</text><text x="${W - 4}" y="12" font-size="11" fill="#1f8a4c" text-anchor="end">cuadrillas en turno</text>`;
+  $("#g-horas").innerHTML = s;
+}
+
+// ---------- banner
+function banner() {
+  const d = dia(), etiqueta = `${d.n} casos abiertos ese día · SLA real ${ES(d.s)} %`;
+  if (st.vista === "plan") {
+    const subs = st.sub ? [st.sub] : ["Subregión Quevedo", "Subregión Babahoyo"], act = subs.filter(s => reglaRefuerzo(s).activar);
+    $("#banner").innerHTML = `<div class="met"><b style="font-size:15px">Plan del ${largo(st.fecha)}</b><span>pronóstico con datos hasta el ${ayer(st.fecha)}${enPrueba(st.fecha) ? " · día de la prueba en sombra" : " · periodo de ajuste (no es prueba)"}</span></div>
+      <span class="estado ${act.length ? "al" : "ok"}">${act.length ? "DEMANDA ALTA: " + act.map(s => s.replace("Subregión ", "")).join(" y ") : "DEMANDA HABITUAL"}</span>
+      <button class="btnrev" id="btnrev" style="margin-left:auto">${st.revelar ? "Ocultar la evaluación" : "Ver la evaluación del día ▸"}</button>`;
+    $("#btnrev").onclick = () => { st.revelar = !st.revelar; $("#ver-real").checked = st.revelar; todo(); };
+    return;
+  }
+  const c = cola(st.t), urg = c.filter(x => x.cat === "urg").length, no = c.filter(x => x.cat === "no").length;
+  const qs = cuadrillas(st.t).filter(q => !st.sub || q.sub === st.sub), en = qs.filter(q => q.enTurno), disp = en.filter(q => !q.ocupada).length;
+  $("#banner").innerHTML = `<span class="estado ${urg ? "al" : no ? "md" : "ok"}">${urg ? "ALERTA: CASOS POR PERDERSE" : no ? "ATENCIÓN" : "OPERACIÓN NORMAL"}</span>
+    ${met(c.length, "casos en cola")}${met(urg, "salvables con margen < 1 h")}${met(no, "ya no llegan a tiempo")}${met(`${disp} / ${en.length}`, "cuadrillas disponibles / en turno")}
+    <div class="reloj"><button id="play">${st.timer ? "⏸" : "▶"}</button><input id="t" type="range" min="450" max="1200" step="30" value="${st.t}" aria-label="Hora"><div class="h">${hhmm(st.t)}</div></div>`;
+  $("#t").oninput = e => { st.t = +e.target.value; todo(); };
+  $("#play").onclick = () => {
+    if (st.timer) { clearInterval(st.timer); st.timer = null; todo(); return; }
+    st.timer = setInterval(() => { if (st.t >= 1200) { clearInterval(st.timer); st.timer = null; } else st.t += 30; todo(); }, 1300); todo();
+  };
+}
+
+// ---------- despacho
+let mapa = null, capa = null, aviso = false;
+function iniciarMapa() {
+  if (mapa || typeof L === "undefined") return;
+  mapa = L.map("mapa", {preferCanvas: true});
+  const E = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+  const t = L.tileLayer(E + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {maxZoom: 16, attribution: "Mapa base © Esri"}).addTo(mapa);
+  L.tileLayer(E + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {maxZoom: 16}).addTo(mapa);
+  t.on("tileerror", () => { if (!aviso) { aviso = true; $("#aviso").style.display = "block"; } });
+  capa = L.layerGroup().addTo(mapa); encuadrar();
+}
+function encuadrar() { if (mapa) mapa.fitBounds(CAN.filter(c => !st.sub || c.sub === st.sub).map(c => [c.lat, c.lon]), {padding: [20, 20]}); }
+const COLCAT = {urg: "#c62f2f", sal: "#1f8a4c", no: "#8795a1"};
+function dibujarMapa(lista, qs) {
+  iniciarMapa(); if (!mapa) return; capa.clearLayers();
+  const porLugar = {};
+  qs.filter(q => (!st.sub || q.sub === st.sub) && q.enTurno && CAN[q.ubic]).forEach(q => (porLugar[q.ubic] ||= []).push(q));
+  Object.entries(porLugar).forEach(([u, lst]) => {
+    const c = CAN[u], disp = lst.filter(q => !q.ocupada).length;
+    const html = lst.length <= 2
+      ? lst.map(q => `<span class="lbl-cu ${q.ocupada ? "" : "disp"}">${corto(q.cod)}</span>`).join(" ")
+      : `<span class="lbl-cu ${disp ? "disp" : ""}">${lst.length} cuadrillas · ${disp} disponibles</span>`;
+    L.marker([c.lat + 0.02, c.lon], {icon: L.divIcon({className: "", html: `<div style="white-space:nowrap;transform:translate(-50%,-100%)">${html}</div>`, iconSize: null})})
+      .bindTooltip(lst.map(q => `${corto(q.cod)} · ${q.ocupada ? "ocupada, libre en " + q.libreEn + " min" : "disponible"}`).join("<br>")).addTo(capa);
+  });
+  const g = {};
+  lista.forEach(c => { if (c.lat != null) (g[c.lat + "," + c.lon] ||= []).push(c); });
+  Object.values(g).forEach(gr => {
+    const peor = gr.find(c => c.cat === "urg") || gr.find(c => c.cat === "sal") || gr[0], sel = gr.some(c => c.id === st.sel);
+    const r = gr.length > 1 ? 11 + Math.min(10, gr.length) : 8;
+    const html = `<div style="width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${COLCAT[peor.cat]};border:${sel ? 3 : 2}px solid ${sel ? "#0b4f8c" : "#fff"};color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3)">${gr.length > 1 ? gr.length : ""}</div>`;
+    L.marker([gr[0].lat, gr[0].lon], {icon: L.divIcon({className: "", html, iconSize: [2 * r, 2 * r]}), zIndexOffset: 500})
+      .bindTooltip(gr.map(c => `#${c.id} ${CAN[c.ci].n.toLowerCase()} · margen ${c.cat === "no" ? "negativo" : ES(c.margen) + " h"}`).join("<br>"))
+      .on("click", () => { st.sel = peor.id; todo(); }).addTo(capa);
+  });
+  const c = lista.find(x => x.id === st.sel);
+  if (c && c.lat != null) c.op.slice(0, 3).forEach((o, i) => {
+    const u = CAN[o.q.ubic];
+    L.polyline([[u.lat, u.lon], [c.lat, c.lon]], {color: o.margen >= 0 ? "#1f8a4c" : "#c62f2f", weight: i ? 2 : 4, dashArray: i ? "6 6" : null})
+      .bindTooltip(`${corto(o.q.cod)}: ${E0(o.espera + o.viaje)} min`, {permanent: i === 0}).addTo(capa);
+  });
+}
+function despacho() {
+  const t = st.t, lista = cola(t), qs = cuadrillas(t);
+  const largos = dia().l.filter(([ap, fin]) => ap <= t && (fin === null || fin > t)).length;
+  $("#cola-sub").textContent = `${lista.length} casos · margen = tiempo que sobra antes del límite del SLA si se asigna ya la cuadrilla más cercana${largos ? ` · ${largos} abiertos hace más de 3 días, en seguimiento aparte` : ""}`;
+  const grupo = {urg: "Salvables con margen menor de 1 h: atender primero", sal: "Salvables con margen de 1 h o más", no: "Ya no llegan a tiempo: atender después, sin bloquear a los anteriores"};
+  let html = "", ult = null;
+  lista.forEach(c => {
+    if (c.cat !== ult) { html += `<div class="grp">${grupo[c.cat]}</div>`; ult = c.cat; }
+    html += `<div class="fila b-${c.cat} ${st.sel === c.id ? "sel" : ""}" data-id="${c.id}"><b>#${c.id}</b><div>${CAN[c.ci].n}<div class="z">${CAN[c.ci].zona} · abierto hace ${ES(c.edad)} h · plazo ${c.restante <= 0 ? "vencido" : ES(c.restante) + " h hábiles"}</div></div>
+      <span class="chip c-${c.cat === "no" ? "no" : c.cat === "urg" ? "urg" : "ok"}">${c.cat === "no" ? "no llega" : "margen " + ES(c.margen) + " h"}</span></div>`;
+  });
+  $("#cola").innerHTML = html || `<p class="sub">No hay casos en cola.</p>`;
+  document.querySelectorAll("#cola .fila").forEach(f => f.onclick = () => { st.sel = +f.dataset.id; todo();
+    const c = lista.find(x => x.id === st.sel); if (mapa && c && c.lat != null) mapa.flyTo([c.lat, c.lon], 11, {duration: .6}); });
+  const c = lista.find(x => x.id === st.sel);
+  $("#decision").innerHTML = !c ? "Seleccione un caso para evaluar la asignación." :
+    `<b>Caso #${c.id} · ${CAN[c.ci].n}</b> — límite del SLA a las ${hhmm(((c.lim % 1440) + 1440) % 1440)}${c.lim >= 1440 ? " del día siguiente" : ""}. Si se asigna ahora:` +
+    (c.op.slice(0, 3).map(o => `<div class="op"><span><b>${corto(o.q.cod)}</b> (${CAN[o.q.ubic].n.toLowerCase()}${o.q.ocupada ? `, libre en ${o.espera} min` : ", disponible"}) · viaje ${E0(o.viaje)} min + reparación ${ES(DUR)} h = ${ES(o.total)} h</span>
+      <span class="chip ${o.margen >= 0 ? "c-ok" : "c-urg"}">${o.margen >= 0 ? "cumpliría (sobra " + ES(o.margen) + " h)" : "incumpliría"}</span></div>`).join("") || `<div class="op">No hay cuadrillas en turno en la subregión del caso.</div>`);
+  $("#rail").innerHTML = qs.filter(q => !st.sub || q.sub === st.sub)
+    .sort((a, b) => (b.enTurno - a.enTurno) || (a.ocupada - b.ocupada) || a.cod.localeCompare(b.cod)).map(q =>
+    `<div class="cu ${!q.enTurno ? "fuera" : q.ocupada ? "ocu" : "disp"}"><b>${corto(q.cod)}</b><br>${CAN[q.ubic] ? CAN[q.ubic].n.toLowerCase() : "—"} · turno ${q.turno === "T" ? "tarde" : "mañana"}<br>
+      ${!q.enTurno ? "fuera de turno" : q.ocupada ? `ocupada · libre en ${q.libreEn} min` : "disponible"} · ${q.hechos} hechos</div>`).join("");
+  dibujarMapa(lista, qs);
+}
+
+function funciona() {
+  const dias = diasPrueba, realD = f => DATOS.dias[f].s, p80 = fn => dias.filter(f => fn(f) >= 80).length;
+  const m1 = mejor(1, "con_sistema"), m2 = mejor(2, "con_sistema"), ok80 = cons(NING.con_sistema.sla) >= 80;
+  $("#banner").innerHTML = `<div class="met"><b style="font-size:15px">Evidencia</b><span>prueba en sombra, toda la sucursal</span></div><span class="estado ${ok80 ? "ok" : "md"}">META MÍNIMA 80 %: ${ok80 ? "SUPERADA CON EL SISTEMA" : "NO ALCANZADA"}</span>`;
+  $("#func-tit").textContent = `Prueba en sombra: agosto-octubre de 2026 (${dias.length} días)`;
+  $("#kp-func").innerHTML = [[ES(CU3.real) + " %", "SLA real (lo que pasó)", "var(--bad)"], [rango(NING.con_sistema.sla), "con el sistema, sin cuadrillas nuevas", "var(--pri)"],
+    [rango(m1[1].con_sistema.sla), "sistema + " + m1[0], "var(--ok)"], [`${HE.dias80.real} → ${HE.dias80.con_sistema} de ${HE.dias80.dias}`, "días con SLA ≥ 80 %: real → con el sistema", "var(--ink)"]]
+    .map(([b, s, c]) => `<div><b style="color:${c}">${b}</b><span>${s}</span></div>`).join("");
+  const g = ch("g-dias");
+  g.setOption({textStyle: TXT, tooltip: {trigger: "axis", valueFormatter: v => v == null ? "—" : ES(v) + " %"}, legend: {top: 0}, grid: {left: 40, right: 15, top: 34, bottom: 52},
+    dataZoom: [{type: "slider", bottom: 6, height: 16}, {type: "inside"}], xAxis: {type: "category", data: dias}, yAxis: {type: "value", min: 0, max: 100, name: "SLA del día (%)"},
+    series: [{name: "Real", type: "scatter", data: dias.map(realD), symbolSize: 7, itemStyle: {color: COLS.bad}, markLine: linea80},
+      {name: "Con el sistema (simulado)", type: "line", data: dias.map(f => +slaDiaCombo(f, "ninguna", "c").toFixed(1)), symbol: "none", lineStyle: {color: COLS.pri, width: 2}, itemStyle: {color: COLS.pri}},
+      {name: "Sistema + mejor pareja (simulado)", type: "line", data: dias.map(f => +slaDiaCombo(f, m2[0], "c").toFixed(1)), symbol: "none", lineStyle: {color: COLS.ok, width: 1.5}, itemStyle: {color: COLS.ok}}]}, true);
+  g.off("click"); g.on("click", p => { const i = fechas.indexOf(dias[p.dataIndex]); if (i > 0) { ponerHoy(fechas[i - 1]); document.querySelector('#tabs button[data-v="plan"]').click(); } });
+  $("#dias-sub").textContent = `Puntos: SLA real del día. Línea azul: el mismo día simulado con el sistema; línea verde: con el sistema y la mejor pareja de candidatas (${m2[0]}). Línea roja: mínimo operativo del 80 %. Las líneas son la réplica 1 del simulador; el recuento de días con SLA ≥ 80 % (${HE.dias80.real} → ${HE.dias80.con_sistema}) usa la media de las 2 réplicas, como las tablas. Clic en un día para abrir su plan.`;
+  const nom = n => `${n} cuadrilla${n > 1 ? "s" : ""} nueva${n > 1 ? "s" : ""}`, tams = [...new Set([1, 2, 3, NB])];
+  const filas = [["Lo que pasó (real)", null, null, ""], ["Despacho actual (simulado)", "ninguna", "sin_sistema", ""]]
+    .concat(tams.map(n => { const m = mejor(n, "sin_sistema"); return [`Solo ${nom(n)}, sin el sistema`, m[0], "sin_sistema", m[0]]; }))
+    .concat([["Con el sistema, sin cuadrillas nuevas", "ninguna", "con_sistema", ""]])
+    .concat(tams.map(n => { const m = mejor(n, "con_sistema"); return [`Sistema + ${nom(n)}`, m[0], "con_sistema", m[0]]; }));
+  const chip = (lo, hi) => `<span class="chip ${lo >= 80 ? "c-ok" : hi >= 80 ? "c-no" : "c-urg"}">${lo >= 80 ? "sí" : hi >= 80 ? "solo en el nivel simulado" : "no"}</span>`;
+  $("#t-esc").innerHTML = `<tr><th>Escenario</th><th>SLA (conservador – simulado)</th><th>Días ≥ 80 %</th><th>¿Meta 80 %?</th></tr>` + filas.map(([n, k, e, det]) => {
+    if (!k) return `<tr><td>${n}</td><td>${ES(CU3.real)} %</td><td>${E0(p80(realD) / dias.length * 100)} %</td><td>${chip(CU3.real, CU3.real)}</td></tr>`;
+    const v = CU3.combos[k][e], actual = k === "ninguna" && e === "sin_sistema", lo = actual ? v.sla : cons(v.sla);
+    return `<tr><td style="white-space:normal">${n}${det ? `<div class="z" style="font-size:11px;color:var(--mut)">${det}</div>` : ""}</td><td>${actual ? ES(v.sla) + " %" : rango(v.sla)}</td><td>${E0(v.d80)} %</td><td>${chip(lo, v.sla)}</td></tr>`; }).join("");
+  const AP = SOM.acierto_pronostico, AR = SOM.acierto_refuerzo, suma = (l, k) => l.reduce((a, r) => a + r[k], 0);
+  const ac = suma(AR, "aciertos"), nd = suma(AR, "no_detectados"), fa = suma(AR, "falsas_alarmas"), falt = AP.filter(r => /Subregi/.test(r.subregion)).reduce((a, r) => a + r.casos_reales_dia - r.previstos_dia, 0);
+  $("#t-aci").innerHTML = `<table class="tab"><tr><th>Pronóstico</th><th>Reales/día</th><th>Previstos/día</th><th>Error medio</th><th>Días dentro del rango</th></tr>` +
+    AP.map(r => `<tr><td>${r.subregion.replace("Subregión ", "")}</td><td>${ES(r.casos_reales_dia)}</td><td>${ES(r.previstos_dia)}</td><td>${ES(r.error_abs_medio)} casos</td><td>${E0(r.dias_dentro_cuantil_090_pct)} %</td></tr>`).join("") +
+    `</table><table class="tab" style="margin-top:12px"><tr><th>Alerta de demanda alta</th><th>Aciertos</th><th>Falsas alarmas</th><th>No detectados</th><th>Días de alta demanda detectados</th></tr>` +
+    AR.map(r => `<tr><td>${r.subregion.replace("Subregión ", "")}</td><td>${r.aciertos}</td><td>${r.falsas_alarmas}</td><td>${r.no_detectados}</td><td>${E0(r.deteccion_pct)} %</td></tr>`).join("") + `</table>
+    <p class="sub" style="margin-top:8px">El pronóstico ${falt > 0 ? "subestimó" : "sobrestimó"} la demanda de la prueba en ${ES(Math.abs(falt))} casos/día (suma de las dos subregiones); la alerta de demanda alta detectó el ${E0(ac / (ac + nd) * 100)} % de esos días y el ${E0(fa / (ac + fa) * 100)} % de sus avisos fueron falsas alarmas (movilizar apoyo de más cuesta menos que quedarse corto).</p>`;
+}
+
+const dSem = f => new Date(f + "T12:00:00").toLocaleDateString("es-EC", {weekday: "long", day: "numeric", month: "long"});
+const sumZ = (o, zs) => zs.reduce((a, z) => a + ((o || {})[z] || 0), 0);
+function cierre() {
+  const H = st.hoy, d = DATOS.dias[H], C = d.cierre, zs = zonasSub(), qsub = cod => { const b = CAN[IDX[cod]]; return !st.sub || (b && b.sub === st.sub); };
+  const ab = sumZ(C.abiertos, zs), at = sumZ(C.atendidos, zs), sv = sumZ(C.sin_visita, zs), pe = sumZ(C.pendientes, zs);
+  const slaTot = zs.reduce((a, z) => a + (C.sla[z] != null ? C.sla[z] * (C.abiertos[z] || 0) : 0), 0) / Math.max(1, ab);
+  $("#banner").innerHTML = `<div class="met"><b style="font-size:15px">Cierre del ${largo(H)}</b><span>lo que se hizo en el día: base para planificar el ${dSem(st.fecha)}</span></div>
+    <span class="estado ${slaTot >= 80 ? "ok" : "al"}">${slaTot >= 80 ? "META 80 % CUMPLIDA" : "BAJO LA META"}: SLA ${ES(slaTot)} %</span>
+    <button class="btnrev" style="margin-left:auto;background:#0b4f8c" id="irplan">Ver el plan de mañana ▸</button>`;
+  $("#irplan").onclick = () => document.querySelector('#tabs button[data-v="plan"]').click();
+  $("#kp-cier").innerHTML = [[ab, "casos abiertos en el día", "var(--ink)"], [at, `atendidos en campo (${C.atendidos_de_dias_previos} eran de días anteriores)`, "var(--ok)"],
+    [sv, "cerrados sin visita", "#8a6a00"], [pe, "pendientes que pasan a mañana", "var(--bad)"], [ES(slaTot) + " %", "SLA del día (meta mínima 80 %)", slaTot >= 80 ? "var(--ok)" : "var(--bad)"]]
+    .map(([b, s, c]) => `<div><b style="color:${c}">${b}</b><span>${s}</span></div>`).join("");
+  $("#t-zona").innerHTML = `<tr><th>Zona</th><th>Abiertos</th><th>Atendidos</th><th>Sin visita</th><th>Pasan a mañana</th><th>SLA</th></tr>` +
+    zs.map(z => `<tr><td>${z}</td><td>${C.abiertos[z] || 0}</td><td>${C.atendidos[z] || 0}</td><td>${C.sin_visita[z] || 0}</td><td><b>${C.pendientes[z] || 0}</b></td>
+      <td>${C.sla[z] != null ? `<span class="chip ${C.sla[z] >= 80 ? "c-ok" : "c-urg"}">${ES(C.sla[z])} %</span>` : "—"}</td></tr>`).join("") +
+    `<tr><th>Total</th><th>${ab}</th><th>${at}</th><th>${sv}</th><th>${pe}</th><th>${ES(slaTot)} %</th></tr>`;
+  const cu = d.q.filter(([cod, tipo, base]) => qsub(base)).map(([cod, tipo, base, turno, fins, cants]) => ({cod, tipo, turno, n: fins.length,
+    zonas: [...new Set(cants.filter(x => x >= 0).map(x => CAN[x].n.toLowerCase()))], ini: fins.length ? hhmm(Math.min(...fins)) : "—", fin: fins.length ? hhmm(Math.max(...fins)) : "—"}))
+    .sort((a, b) => b.n - a.n || a.cod.localeCompare(b.cod));
+  $("#t-cuad").innerHTML = `<tr><th>Cuadrilla</th><th>Turno</th><th>Casos</th><th>Zonas visitadas</th><th>Primera</th><th>Última</th></tr>` +
+    cu.map(q => `<tr><td><b>${corto(q.cod)}</b>${["SNL", "STN", "INT"].includes(q.tipo) ? "" : ' <span class="chip c-no">apoyo</span>'}</td><td>${q.turno === "T" ? "tarde" : "mañana"}</td>
+      <td><b>${q.n}</b></td><td style="text-align:left;white-space:normal">${q.zonas.join(", ")}</td><td>${q.ini}</td><td>${q.fin}</td></tr>`).join("") +
+    `<tr><th>${cu.length} cuadrillas</th><th></th><th>${cu.reduce((a, q) => a + q.n, 0)}</th><th></th><th></th><th></th></tr>`;
+  const dN = DATOS.dias[st.fecha];
+  const pend = dN.c.map((r, i) => ({id: dN.ids[i], ap: r[0], fin: r[1], lim: r[2], ci: r[3]}))
+    .filter(x => x.ap < 0 && (x.fin === null || x.fin >= 0) && x.ci >= 0 && enSub(x.ci)).sort((a, b) => a.lim - b.lim);
+  const larg = dN.l.filter(([ap, fin]) => ap < 0 && (fin === null || fin >= 0)).length;
+  const nEx = C.registros_sin_cierre_excluidos || 0;
+  $("#pend-sub").textContent = `${pend.length} casos siguen abiertos al cierre${larg ? ` (más ${larg} abiertos hace más de 3 días)` : ""}. Orden: el que vence antes, primero.` +
+    (nEx ? ` No se cuentan ${nEx} registros que en el extracto no tienen fecha de finalización ni de cierre (abiertos el ${[...new Set(HE.anom_fechas)].map(dSem).join(", ")}): son registros incompletos, no casos en espera.` : "");
+  const motv = Object.entries(HE.sv_motivos_pct).map(([m, v]) => `«${m.toLowerCase()}» ${ES(v)} %`).join(", ");
+  $("#zona-sub").innerHTML = `Abiertos ese día, atendidos en campo (también de días anteriores), cerrados sin visita y pendientes que pasan al día siguiente. <b>Sin visita</b>: caso cerrado sin una tarea finalizada en campo, es decir, cancelado (cliente no contactado o reprogramación); si el daño sigue, se abre un caso nuevo. En 2026 son el ${ES(HE.sv_pct)} % de los casos (motivo registrado: ${motv}) y el ${ES(HE.sv_pct_hasta3h)} % se cierra en las primeras 3 horas.`;
+  const cuando = x => { const k = Math.floor(x.ap / 1440), h = hhmm(((x.ap % 1440) + 1440) % 1440);
+    return k === -1 ? `ese día ${h}` : `${dSem(fechas[Math.max(0, fechas.indexOf(st.fecha) + k)])} ${h}`; };
+  $("#t-pend").innerHTML = `<tr><th>Caso</th><th>Cantón</th><th>Abierto</th><th>Plazo del SLA</th></tr>` + pend.map(x =>
+    `<tr><td>#${x.id}</td><td>${CAN[x.ci].n}</td><td>${cuando(x)}</td><td><span class="chip ${x.lim <= 0 ? "c-urg" : "c-no"}">${x.lim <= 0 ? "vencido" : "vence mañana " + hhmm(x.lim)}</span></td></tr>`).join("");
+  $("#causas").innerHTML = `<table class="tab"><tr><th>Causa atendida en campo</th><th>Casos</th></tr>${Object.entries(C.causas).map(([m, v]) => `<tr><td>${m}</td><td>${v}</td></tr>`).join("")}</table>
+    <table class="tab" style="margin-top:10px"><tr><th>Motivo de cierre sin visita</th><th>Casos</th></tr>${Object.entries(C.sin_visita_motivo).map(([m, v]) => `<tr><td>${m}</td><td>${v}</td></tr>`).join("") || "<tr><td>Ninguno</td><td>0</td></tr>"}</table>
+    <p class="sub" style="margin-top:6px">Causas y motivos de toda la sucursal.</p>`;
+  const hs = [...Array(24).keys()], abH = hs.map(h => zs.reduce((a, z) => a + (((d.lleg || {})[z] || [])[h] || 0), 0)), atH = C.atendidos_hora;
+  const W = 1000, x0 = 40, y0 = 200, mx = Math.max(...abH, ...atH, 1) * 1.15, X = i => x0 + i * (W - x0 - 20) / 23, Y = v => y0 - v / mx * (y0 - 12);
+  let s = "";
+  for (let k = 0; k <= 4; k++) { const v = Math.round(mx / 1.15 * k / 4); s += `<line x1="${x0}" x2="${W - 20}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8edf2"/><text x="${x0 - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end">${v}</text>`; }
+  s += `<polyline points="${abH.map((v, i) => `${X(i)},${Y(v)}`).join(" ")}" fill="none" stroke="#0b4f8c" stroke-width="2.5"/><polyline points="${atH.map((v, i) => `${X(i)},${Y(v)}`).join(" ")}" fill="none" stroke="#1f8a4c" stroke-width="2.5"/>`;
+  hs.forEach(i => { if (i % 2 === 0) s += `<text x="${X(i)}" y="${y0 + 16}" font-size="11" text-anchor="middle">${String(i).padStart(2, "0")}h</text>`; });
+  cierreAcum();
+}
+function arrastre() {
+  const C = DATOS.dias[st.hoy].cierre, zs = zonasSub(), pe = sumZ(C.pendientes, zs), E = C.pendientes_edad || {};
+  const eda = k => zs.reduce((a, z) => a + ((E[z] || {})[k] || 0), 0), a = eda("ese día"), b = eda("día anterior"), o = eda("más antiguos");
+  const prev = zs.reduce((x, z) => x + pron(st.fecha, z)[0], 0), qq = qPlan().filter(([c, t, bb]) => !st.sub || (CAN[IDX[bb]] && CAN[IDX[bb]].sub === st.sub)), nq = qq.length, nqD = qq.filter(q => disponible(q[0])).length;
+  $("#arrastre").innerHTML = `<div class="kp"><div><b style="color:var(--bad)">${pe}</b><span>pendientes del cierre del ${dSem(st.hoy)}: ${a} abiertos ese día${b ? `, ${b} el día anterior` : ""}${o ? `, ${o} más antiguos` : ""}</span></div>
+    <div><b style="color:var(--pri)">${E0(prev)}</b><span>casos nuevos previstos para el ${dSem(st.fecha)} (TimesFM)</span></div>
+    <div><b>${E0(pe + prev)}</b><span>carga estimada del día: arrastre + previstos</span></div>
+    <div><b>${nqD}</b><span>cuadrillas en el plan (de ${nq} de la flota activa)</span></div></div>`;
+}
+// ================= Analítica visual (v19): ECharts =================
+const charts = {};
+function ch(id) { const el = document.getElementById(id); if (!el) return null; if (!charts[id] || charts[id].isDisposed()) charts[id] = echarts.init(el, null, {renderer: "canvas"}); return charts[id]; }
+window.addEventListener("resize", () => Object.values(charts).forEach(c => { try { c.resize(); } catch (e) {} }));
+const TXT = {fontFamily: "Calibri, Segoe UI, Arial, sans-serif"};
+const COLS = {pri: "#0b4f8c", ok: "#1f8a4c", bad: "#c62f2f", warn: "#c99a06", ora: "#d9730d", gris: "#8795a1"};
+const linea80 = {silent: true, symbol: "none", lineStyle: {color: COLS.bad, type: "dashed", width: 1.5}, label: {formatter: "meta 80 %", color: COLS.bad, position: "insideEndTop"}, data: [{yAxis: 80}]};
+const V3 = DATOS.vivo4, CU3 = DATOS.cuadrillas4, HE = DATOS.hechos, CANDS = CU3.candidatas.map(c => c.n), NING = CU3.combos.ninguna;
+const BASES = [...new Map(CU3.candidatas.map(c => [c.cod, {cod: c.cod, base: c.base, sub: c.sub}])).values()], NB = BASES.length;
+const mejorBase = esc => BASES.map(b => { const v = CU3.candidatas.filter(c => c.cod === b.cod).map(c => ({n: c.n, d: efecto(c.n, esc)})).sort((x, y) => y.d - x.d)[0]; return v; }).sort((x, y) => y.d - x.d);
+const qOk = i => i != null && i >= 0 && !!V3.quadrillas[i];
+const nomQ = i => { if (!qOk(i)) return "—"; const s = V3.quadrillas[i] || ""; return s.startsWith("NUEVA ") ? s.slice(6) + " ★" : s.startsWith("APOYO ") ? "Apoyo " + s.slice(6).toLowerCase() : s.replace("SUC ", ""); };
+const claveCombo = sel => CANDS.filter(c => sel.includes(c)).join(" + ") || "ninguna";
+const nCombo = k => k === "ninguna" ? 0 : k.split(" + ").length;
+const cons = v => Math.min(100, CU3.real + (v - NING.sin_sistema.sla));
+const rango = v => `${ES(cons(v))}–${ES(v)} %`;
+const sg = v => (v >= 0 ? "+" : "") + ES(v);
+const mejor = (n, esc) => Object.entries(CU3.combos).filter(([k]) => nCombo(k) === n).sort((a, b) => b[1][esc].sla - a[1][esc].sla)[0];
+const efecto = (k, esc) => CU3.combos[k][esc].sla - NING[esc].sla;
+const diasPrueba = Object.keys(V3.dias).sort();
+function slaDiaCombo(f, k, esc, sub) {
+  const r = V3.dias[f]; if (!r || !V3.combos[k]) return null; const ok = V3.combos[k][esc].ok, zz = sub ? zonasDe(sub) : null; let n = 0, s = 0;
+  for (let j = r[0]; j < r[0] + r[1]; j++) { if (zz && !zz.includes(V3.casos[j][2])) continue; n++; if (ok[j] === "1") s++; }
+  return n ? s / n * 100 : null;
+}
+const pond = (arr, fn) => { let a = 0, n = 0; arr.forEach(f => { const w = V3.dias[f][1], v = fn(f); if (v != null) { a += v * w; n += w; } }); return n ? a / n : null; };
+const mesTxt = m => new Date(m + "-15T12:00:00").toLocaleDateString("es-EC", {month: "long", year: "numeric"});
+
+// ---------- Resumen
+function resumen() {
+  const real = CU3.real, m1 = mejor(1, "con_sistema"), m2 = mejor(2, "con_sistema"), m3 = mejor(3, "con_sistema"), mT = mejor(NB, "con_sistema"), sT = mejor(NB, "sin_sistema");
+  const ok80 = cons(NING.con_sistema.sla) >= 80;
+  $("#banner").innerHTML = `<div class="met"><b style="font-size:15px">Resumen · Sucursal Quevedo</b><span>historial ${HE.desde}-2026 y prueba en sombra (${diasPrueba.length} días, agosto-octubre de 2026)</span></div>
+    <span class="estado ${ok80 ? "ok" : "md"}">META MÍNIMA 80 %: ${ok80 ? "SUPERADA CON EL SISTEMA" : "NO ALCANZADA SOLO CON EL SISTEMA"}</span>`;
+  const H = DATOS.historia;
+  ch("g-hist").setOption({textStyle: TXT, tooltip: {trigger: "axis"}, legend: {top: 0},
+    grid: {left: 50, right: 60, top: 36, bottom: 60}, dataZoom: [{type: "slider", bottom: 8, height: 18}, {type: "inside"}],
+    xAxis: {type: "category", data: H.map(h => h.mes)},
+    yAxis: [{type: "value", name: "SLA (%)", min: 40, max: 100}, {type: "value", name: "casos por cuadrilla", position: "right"}, {type: "value", min: 0, max: 30, show: false}],
+    series: [{name: "SLA mensual", type: "line", data: H.map(h => h.sla), smooth: true, lineStyle: {width: 3, color: COLS.pri}, itemStyle: {color: COLS.pri}, markLine: linea80},
+      {name: "Casos por cuadrilla de soporte", type: "bar", yAxisIndex: 1, data: H.map(h => h.casos_por_cuadrilla), itemStyle: {color: "rgba(198,47,47,.35)"}},
+      {name: "Cuadrillas de soporte activas", type: "line", yAxisIndex: 2, step: "middle", data: H.map(h => h.cuadrillas_soporte), lineStyle: {color: COLS.ok, type: "dashed"}, itemStyle: {color: COLS.ok},
+        label: {show: true, position: "top", fontSize: 10, color: COLS.ok, formatter: p => (p.dataIndex % 6 === 0 ? p.value : "")}}]}, true);
+  const esc = [["Real", real, real, "SLA real de la prueba"], ["Despacho\nactual (sim.)", real, NING.sin_sistema.sla, "mismo simulador, sin el sistema"],
+    [`Solo ${NB}\ncuadrillas`, cons(sT[1].sin_sistema.sla), sT[1].sin_sistema.sla, "sin el sistema: " + sT[0]],
+    ["Con el\nsistema", cons(NING.con_sistema.sla), NING.con_sistema.sla, "sin cuadrillas nuevas"]]
+    .concat([[1, m1], [2, m2], [3, m3], [NB, mT]].map(([n, m]) => [`Sistema\n+ ${n}`, cons(m[1].con_sistema.sla), m[1].con_sistema.sla, m[0]]));
+  ch("g-esc").setOption({textStyle: TXT, tooltip: {trigger: "axis", formatter: p => `${esc[p[0].dataIndex][3]}<br>${p.map(x => `${x.seriesName}: ${ES(x.value)} %`).join("<br>")}`}, legend: {top: 0},
+    grid: {left: 45, right: 15, top: 36, bottom: 40}, xAxis: {type: "category", data: esc.map(e => e[0]), axisLabel: {interval: 0, fontSize: 10.5}},
+    yAxis: {type: "value", min: 50, max: 100, name: "SLA ago-oct (%)"},
+    series: [{name: "Estimación conservadora", type: "bar", data: esc.map(e => ({value: +e[1].toFixed(1), itemStyle: {color: e[1] >= 80 ? COLS.ok : e[0].startsWith("Real") ? COLS.bad : "#9db8d6"}})), label: {show: true, position: "top", formatter: p => ES(p.value)}, markLine: linea80},
+      {name: "Nivel simulado", type: "bar", data: esc.map(e => +e[2].toFixed(1)), itemStyle: {color: "rgba(11,79,140,.25)", borderColor: COLS.pri}}]}, true);
+  const realD = f => DATOS.dias[f] ? DATOS.dias[f].s : null;
+  const cal = top => ({top, left: 70, right: 20, cellSize: ["auto", 16], range: ["2026-08-01", "2026-10-31"], yearLabel: {show: false}, monthLabel: {nameMap: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]}, dayLabel: {firstDay: 1, nameMap: ["D", "L", "M", "X", "J", "V", "S"], fontSize: 10}});
+  const g = ch("g-cal");
+  g.setOption({textStyle: TXT, tooltip: {formatter: p => `${p.data[0]} · ${p.seriesName}: ${ES(p.data[1])} %<br>clic: abrir ese día en «Durante el día»`},
+    visualMap: {type: "piecewise", orient: "horizontal", left: "center", bottom: 0, pieces: [{lt: 60, label: "< 60 %", color: COLS.bad}, {gte: 60, lt: 80, label: "60-80 %", color: "#f0a35e"}, {gte: 80, label: "≥ 80 %", color: COLS.ok}]},
+    calendar: [cal(40), cal(190)],
+    title: [{text: "Real (lo que pasó)", left: 0, top: 0, textStyle: {fontSize: 13, color: COLS.bad}}, {text: "Con el sistema (prueba en sombra, simulado)", left: 0, top: 150, textStyle: {fontSize: 13, color: COLS.pri}}],
+    series: [{name: "Real", type: "heatmap", coordinateSystem: "calendar", calendarIndex: 0, data: diasPrueba.map(f => [f, realD(f)])},
+      {name: "Con el sistema", type: "heatmap", coordinateSystem: "calendar", calendarIndex: 1, data: diasPrueba.map(f => [f, +slaDiaCombo(f, "ninguna", "c").toFixed(1)])}]}, true);
+  g.off("click"); g.on("click", p => { const i = fechas.indexOf(p.data[0]); if (i > 0) { ponerHoy(fechas[i - 1]); document.querySelector('#tabs button[data-v="vivo"]').click(); } });
+  const p80r = HE.dias80.real, p80c = HE.dias80.con_sistema;
+  const sopMax = H.reduce((a, h) => h.cuadrillas_soporte > a.cuadrillas_soporte ? h : a, H[0]), sopUlt = H[H.length - 1];
+  const oct = diasPrueba.filter(f => f >= "2026-10-01"), octReal = pond(oct, realD), octSim = pond(oct, f => slaDiaCombo(f, "ninguna", "s"));
+  const AP = SOM.acierto_pronostico.filter(r => /Subregi/.test(r.subregion)), falt = AP.reduce((a, r) => a + r.casos_reales_dia - r.previstos_dia, 0);
+  const ind = mejorBase("con_sistema");
+  $("#res-txt").innerHTML = `<div class="sint">
+    <div><h3>1 · El problema</h3><p>El cumplimiento del SLA HOME (4 horas hábiles) pasó del ${ES(HE.sla_anio[2025])} % en 2025 al ${ES(HE.sla_2026_ene_sep)} % en enero-septiembre de 2026 y al ${ES(HE.sla_2026_oct)} % en octubre. Las cuadrillas de soporte activas pasaron de ${sopMax.cuadrillas_soporte} (${mesTxt(sopMax.mes)}) a ${sopUlt.cuadrillas_soporte} (${mesTxt(sopUlt.mes)}), línea verde, y la carga por cuadrilla subió (barras); la demora para asignar un caso con la cuadrilla ya libre pasó de ${E0(HE.coord_p75[2025])} a ${E0(HE.coord_p75[2026])} minutos (percentil 75).</p></div>
+    <div><h3>2 · Lo que se construyó</h3><p>Con ${E0(HE.casos_total)} casos técnicos (${HE.desde} a ${HE.hasta}): un <b>pronóstico</b> diario por zona (TimesFM 2.5; mejor que la referencia, con significación estadística, en ${HE.pron_series_mejor} de ${HE.pron_series} series), un <b>simulador</b> del despacho calibrado con el SLA real (error medio mensual de ${ES(HE.calib_mae_pp, 2)} puntos en la calibración de enero-julio; en la validación, ${ES(HE.valid.mae_ajuste, 2)} puntos en enero-julio y ${ES(HE.valid.mae_prueba, 2)} en agosto-octubre, correlación ${ES(HE.valid.corr, 3)}) y un <b>panel</b> que sigue los turnos de coordinación: cierre del día → plan de mañana → despacho con revisión cada 30 minutos, priorizando los casos que aún se pueden salvar.</p></div>
+    <div><h3>3 · Cómo se probó</h3><p><b>Prueba en sombra</b>: modelo y reglas congelados el 31 de julio; en cada uno de los ${diasPrueba.length} días de agosto a octubre el sistema decidió solo con lo sabido la noche anterior, y se comparó con lo que pasó, con las cuadrillas que realmente trabajaron.</p></div>
+    <div><h3>4 · Resultado</h3><p>SLA de ${ES(real)} % (real) a <b>${rango(NING.con_sistema.sla)}</b> con el sistema, sin cuadrillas nuevas; días con SLA ≥ 80 %: <b>${p80r} → ${p80c}</b> de ${diasPrueba.length}. Con ${m1[0]}: ${rango(m1[1].con_sistema.sla)}; con las ${NB} candidatas: ${rango(mT[1].con_sistema.sla)}. Añadir las ${NB} cuadrillas sin cambiar la gestión: ${rango(sT[1].sin_sistema.sla)}.</p></div>
+    <div><h3>5 · Recomendación</h3><p>1) Adoptar el ciclo cierre → plan → revisión cada 30 min. 2) Priorizar lo que aún se puede salvar. 3) Movilizar apoyo los días de demanda alta. 4) Con presupuesto, por orden de aporte: ${ind.slice(0, 3).map(x => `${x.n} (${sg(x.d)} puntos)`).join(", ")}; la mejor pareja es ${m2[0]}.</p></div>
+    <div><h3>6 · Límites</h3><p>Es una simulación validada, no un piloto: supone que la revisión del plan cada 30 minutos elimina la demora de asignación; en octubre el simulador del despacho actual da ${ES(HE.valid.oct_sim)} % frente a ${ES(HE.valid.oct_real)} % real, por eso los resultados se leen como mejora sobre el simulado; en la prueba el pronóstico se quedó corto en ${ES(falt)} casos/día.</p></div></div>`;
+}
+
+// ---------- Cierre: flujo y acumulado
+function sankeyCierre() {
+  const C = DATOS.dias[st.hoy].cierre, zs = zonasSub(), ab = sumZ(C.abiertos, zs), at = sumZ(C.atendidos, zs), sv = sumZ(C.sin_visita, zs);
+  const prev = C.atendidos_de_dias_previos, atHoy = Math.max(0, at - prev), dN = DATOS.dias[st.fecha];
+  const resto = dN ? dN.c.filter(r => r[0] >= -1440 && r[0] < 0 && (r[1] === null || r[1] >= 0) && r[3] >= 0 && enSub(r[3])).length : Math.max(0, ab - atHoy - sv);
+  const restoAnt = dN ? dN.c.filter(r => r[0] < -1440 && (r[1] === null || r[1] >= 0) && r[3] >= 0 && enSub(r[3])).length : 0;
+  const svHoy = Math.max(0, ab - atHoy - resto), svAnt = Math.max(0, sv - svHoy);
+  const nA = "Abiertos ese día", nP = "Abiertos antes", nT = "Atendidos en campo", nS = "Cerrados sin visita", nR = "Pasan al día siguiente";
+  ch("g-sankey").setOption({textStyle: TXT, tooltip: {trigger: "item"},
+    series: [{type: "sankey", left: 10, right: 170, nodeGap: 14, emphasis: {focus: "adjacency"}, label: {fontSize: 12},
+      data: [{name: nA, itemStyle: {color: COLS.pri}}, {name: nP, itemStyle: {color: COLS.gris}}, {name: nT, itemStyle: {color: COLS.ok}}, {name: nS, itemStyle: {color: COLS.warn}}, {name: nR, itemStyle: {color: COLS.bad}}],
+      links: [{source: nA, target: nT, value: atHoy}, {source: nP, target: nT, value: prev}, {source: nA, target: nS, value: svHoy}, {source: nP, target: nS, value: svAnt}, {source: nA, target: nR, value: resto}, {source: nP, target: nR, value: restoAnt}].filter(l => l.value > 0),
+      lineStyle: {color: "source", curveness: .5, opacity: .3}}]}, true);
+  $("#sankey-sub").textContent = `De los ${ab} casos abiertos ese día: ${atHoy} atendidos en campo el mismo día, ${svHoy} cerrados sin visita y ${resto} siguen abiertos y pasan al día siguiente (los mismos de la tabla de pendientes). Además, de casos abiertos el día anterior (dentro de sus 24 horas), se atendieron ${prev}, se cerraron sin visita ${svAnt} y ${restoAnt} siguen abiertos. Un caso que no se resuelve se cancela (cliente no contactado o reprogramación) y se abre uno nuevo; en 2026 eso ocurre en el ${ES(HE.sv_pct)} % de los casos y el ${ES(HE.sv_pct_hasta3h)} % de esos cierres llega en las primeras 3 horas.`;
+}
+function cierreAcum() {
+  const d = DATOS.dias[st.hoy], C = d.cierre, zs = zonasSub(), hs = [...Array(24).keys()];
+  let a = 0, t = 0; const ab = [], at = [];
+  hs.forEach(h => { a += zs.reduce((s, z) => s + (((d.lleg || {})[z] || [])[h] || 0), 0); t += C.atendidos_hora[h] || 0; ab.push(a); at.push(t); });
+  ch("g-cier2").setOption({textStyle: TXT, tooltip: {trigger: "axis"}, legend: {top: 0}, grid: {left: 45, right: 20, top: 36, bottom: 30},
+    xAxis: {type: "category", data: hs.map(h => String(h).padStart(2, "0") + ":00"), axisLabel: {interval: 1}}, yAxis: {type: "value", name: "casos acumulados"},
+    series: [{name: "Abiertos (acumulado)", type: "line", data: ab, symbol: "none", lineStyle: {width: 3, color: COLS.pri}, areaStyle: {color: "rgba(198,47,47,.12)"}},
+      {name: "Atendidos en campo (acumulado)", type: "line", data: at, symbol: "none", lineStyle: {width: 3, color: COLS.ok}, areaStyle: {color: "#fff", opacity: 1}}]}, true);
+}
+
+// ---------- Durante el día: cada lado con su propia selección de cuadrillas; comparación con lo que pasó
+const LIM = ap => { let d = Math.floor(ap / 1440), t = ap - d * 1440, resto = 240;
+  if (t < 480) t = 480; if (t >= 1200) { d++; t = 480; }
+  while (true) { const disp = 1200 - t; if (resto <= disp) return d * 1440 + t + resto; resto -= disp; d++; t = 480; } };
+st.vS = st.vS || []; st.vC = st.vC || [];
+let mapaSin = null, mapaCon = null, capaSin = null, capaCon = null, sincronizando = false;
+const XS = [...Array(97).keys()].map(i => i * 15);
+function filasDia(kS, kC) {
+  const i = fechas.indexOf(st.fecha), out = [], bS = V3.combos[kS].s, bC = V3.combos[kC].c, sh = (v, off) => v == null ? null : v + off;
+  [[0, st.fecha], [-1440, fechas[i - 1]], [-2880, fechas[i - 2]]].forEach(([off, f]) => { const r = V3.dias[f]; if (!r) return;
+    for (let j = r[0]; j < r[0] + r[1]; j++) { const [num, ap, zona, canton, rq, rf, rok, rsv] = V3.casos[j];
+      out.push({num, ap: ap + off, lim: LIM(ap + off), zona, canton, hoy: off === 0, rq, rf: sh(rf, off), rok: rok === 1, rsv: rsv === 1,
+        is: sh(bS.ini[j], off), fs: sh(bS.fin[j], off), os: bS.ok[j] === "1", qs: bS.q[j],
+        ic: sh(bC.ini[j], off), fc: sh(bC.fin[j], off), oc: bC.ok[j] === "1", qc: bC.q[j]}); } });
+  return out.filter(x => !st.sub || zonasSub().includes(x.zona));
+}
+const sinVisita = x => x.is === null && x.ic === null && x.fs === null && x.fc === null;
+function estado(x, l, t) {
+  const ini = x["i" + l], fin = x["f" + l], ok = x["o" + l];
+  if (ok && fin != null && t >= fin) return "ok";
+  if (!ok && (t >= x.lim || (fin != null && t >= fin))) return "caido";
+  if (ini != null && t >= ini) return "atencion";
+  return "espera";
+}
+const CATS = [["ok", "Resueltos a tiempo", COLS.ok], ["atencion", "En atención", "#6fa0d2"], ["espera", "Esperando cuadrilla", COLS.warn], ["caido", "Caídos (fuera de plazo)", COLS.bad]];
+function graficoLado(id, l, hoyD, T) {
+  ch(id).setOption({textStyle: TXT, tooltip: {trigger: "axis"}, legend: {top: 0, data: CATS.map(c => c[1]), textStyle: {fontSize: 11}}, grid: {left: 36, right: 12, top: 34, bottom: 26},
+    xAxis: {type: "category", data: XS.map(hhmm), boundaryGap: false, axisLabel: {interval: 15}}, yAxis: {type: "value", max: Math.max(1, hoyD.length), name: "casos de hoy"},
+    series: CATS.map(([k, n, c], i) => ({name: n, type: "line", stack: "e", symbol: "none", lineStyle: {width: 0}, itemStyle: {color: c}, areaStyle: {color: c, opacity: .8},
+      data: XS.map(t => t <= T ? hoyD.filter(x => x.ap <= t && estado(x, l, t) === k).length : null),
+      markLine: i ? undefined : {symbol: "none", silent: true, lineStyle: {color: "#333"}, label: {formatter: hhmm(T)}, data: [{xAxis: hhmm(Math.floor(T / 15) * 15)}]}}))}, true);
+}
+function prevAcum(T) { const zs = zonasSub(), dw = dow(); let p = 0, q = 0;
+  zs.forEach(z => { const pf = ((DATOS.perfil[z] || {})[dw]) || []; const [pp, qq] = pron(st.fecha, z);
+    for (let h = 0; h < 24; h++) { const fr = Math.max(0, Math.min(1, (T - h * 60) / 60)); p += pp * (pf[h] || 0) * fr; q += qq * (pf[h] || 0) * fr; } });
+  return [p, q]; }
+function iniciarMapasVivo() {
+  if (mapaSin || typeof L === "undefined") return;
+  const E = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+  const mk = id => { const m = L.map(id, {preferCanvas: true, zoomControl: false}); L.tileLayer(E + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {maxZoom: 16, attribution: "© Esri"}).addTo(m); L.tileLayer(E + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {maxZoom: 16}).addTo(m); return m; };
+  mapaSin = mk("mapa-sin"); mapaCon = mk("mapa-con"); capaSin = L.layerGroup().addTo(mapaSin); capaCon = L.layerGroup().addTo(mapaCon);
+  const b = CAN.map(c => [c.lat, c.lon]); mapaSin.fitBounds(b, {padding: [10, 10]}); mapaCon.fitBounds(b, {padding: [10, 10]});
+  const sync = (a, o) => a.on("move", () => { if (sincronizando) return; sincronizando = true; o.setView(a.getCenter(), a.getZoom(), {animate: false}); sincronizando = false; });
+  sync(mapaSin, mapaCon); sync(mapaCon, mapaSin);
+}
+const realDia = f => st.sub && SOM.dias[f] ? SOM.dias[f].sub[st.sub].real : DATOS.dias[f].s;
+const nomSel = sel => sel.length ? (sel.length === 1 ? sel[0] : `${sel.length} cuadrillas nuevas`) : "plantilla del día";
+function selectores() {
+  const pinta = (lado, sel, esc) => { const k = claveCombo(sel), v0 = CU3.combos[k][esc].sla;
+    return BASES.map(b => { const act = sel.find(x => x.startsWith(b.cod + " ")) || "";
+      const btn = o => { const nuevo = sel.filter(x => !x.startsWith(b.cod + " ")).concat(o ? [o] : []), d = CU3.combos[claveCombo(nuevo)][esc].sla - v0;
+        return `<button data-l="${lado}" data-b="${b.cod}" data-o="${o}" class="${o === act ? "on" : ""}">${o ? (o.includes("mañana") ? "Mañana" : "Tarde") : "Ninguna"}<small>${o === act ? "actual" : sg(d) + " pts"}</small></button>`; };
+      return `<div class="seg-fila"><div><b>${b.cod}</b><div class="z">base ${b.base.toLowerCase()}</div></div><div class="seg">${btn("")}${btn(b.cod + " (mañana)")}${btn(b.cod + " (tarde)")}</div><span></span></div>`; }).join(""); };
+  $("#sel-S").innerHTML = pinta("S", st.vS, "sin_sistema"); $("#sel-C").innerHTML = pinta("C", st.vC, "con_sistema");
+  document.querySelectorAll(".seg button[data-l]").forEach(bt => bt.onclick = () => { const k = bt.dataset.l === "S" ? "vS" : "vC";
+    st[k] = st[k].filter(x => !x.startsWith(bt.dataset.b + " ")).concat(bt.dataset.o ? [bt.dataset.o] : []); vivo(); });
+  const mT = mejor(NB, "con_sistema")[0].split(" + ");
+  $("#sel-acc").innerHTML = `<button id="acc-ig1">Con sistema = sin sistema</button><button id="acc-ig2">Sin sistema = con sistema</button><button id="acc-mej">Las ${NB} en su mejor turno (ambos lados)</button><button id="acc-cero">Plantilla del día (ambos lados)</button>`;
+  $("#acc-ig1").onclick = () => { st.vC = st.vS.slice(); vivo(); }; $("#acc-ig2").onclick = () => { st.vS = st.vC.slice(); vivo(); };
+  $("#acc-mej").onclick = () => { st.vS = mT.slice(); st.vC = mT.slice(); vivo(); }; $("#acc-cero").onclick = () => { st.vS = []; st.vC = []; vivo(); };
+  const kS = claveCombo(st.vS), kC = claveCombo(st.vC), dl = (v, b) => `<span class="chip ${v - b > 0.5 ? "c-ok" : v - b < -0.5 ? "c-urg" : "c-no"}">${sg(v - b)}</span>`;
+  $("#vc-efecto").innerHTML = `<table class="tab"><tr><th>Prueba completa (agosto-octubre) · SLA conservador – simulado</th><th>Sin el sistema</th><th>Con el sistema</th><th>Días ≥ 80 %</th></tr>
+    <tr><td>Plantilla del día (sin cuadrillas nuevas)</td><td>${rango(NING.sin_sistema.sla)}</td><td>${rango(NING.con_sistema.sla)}</td><td>${E0(NING.sin_sistema.d80)} % → ${E0(NING.con_sistema.d80)} %</td></tr>
+    <tr><td><b>Selección actual</b> · sin: ${nomSel(st.vS)} · con: ${nomSel(st.vC)}</td><td>${rango(CU3.combos[kS].sin_sistema.sla)} ${dl(CU3.combos[kS].sin_sistema.sla, NING.sin_sistema.sla)}</td>
+      <td><b>${rango(CU3.combos[kC].con_sistema.sla)}</b> ${dl(CU3.combos[kC].con_sistema.sla, NING.con_sistema.sla)}</td><td>${E0(CU3.combos[kS].sin_sistema.d80)} % → ${E0(CU3.combos[kC].con_sistema.d80)} %</td></tr></table>`;
+}
+function vivo() {
+  if (!V3.dias[st.fecha]) { $("#banner").innerHTML = `<span class="estado md">Elija un día de agosto a octubre de 2026 (prueba en sombra) con «Cierre del»: se reproduce el día siguiente.</span>`; return; }
+  const T = st.vt, kS = claveCombo(st.vS), kC = claveCombo(st.vC), F = filasDia(kS, kC), F0 = filasDia("ninguna", "ninguna");
+  const hoyF = F.filter(x => x.hoy), hoy0 = F0.filter(x => x.hoy), hoyD = hoyF.filter(x => !sinVisita(x)), nSV = hoyF.filter(x => x.rsv).length;
+  const lleg = hoyF.filter(x => x.ap <= T), [pAc, qAc] = prevAcum(T), real = realDia(st.fecha);
+  const sla = (L0, l) => L0.length ? L0.filter(x => x["o" + l]).length / L0.length * 100 : null;
+  const fS = sla(hoyF, "s"), fC = sla(hoyF, "c"), fS0 = sla(hoy0, "s"), fC0 = sla(hoy0, "c");
+  const espera = l => F.filter(x => x.ap <= T && x["i" + l] !== null && x["i" + l] > T), qs = espera("s"), qc = espera("c");
+  $("#banner").innerHTML = `<div class="met"><b style="font-size:15px">Durante el día · ${largo(st.fecha)}</b><span>reproducción del día: los casos entran como si llegaran por API · prueba en sombra</span></div>
+    ${met(`${lleg.length} / ${E0(pAc)}`, "casos recibidos / esperados a esta hora")}
+    <div class="reloj"><button id="vplay">${st.vtimer ? "⏸" : "▶"}</button><select id="vvel" style="font:inherit;border:1px solid var(--line);border-radius:6px;padding:4px">${[[5, "x1"], [15, "x3"], [30, "x6"]].map(([m, l]) => `<option value="${m}" ${st.vvel === m ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <input id="vt" type="range" min="0" max="1439" step="5" value="${T}" aria-label="Hora"><div class="h">${hhmm(T)}</div></div>`;
+  $("#vt").oninput = e => { st.vt = +e.target.value; vivo(); };
+  $("#vvel").onchange = e => { st.vvel = +e.target.value; };
+  $("#vplay").onclick = () => { if (st.vtimer) { clearInterval(st.vtimer); st.vtimer = null; vivo(); return; }
+    st.vtimer = setInterval(() => { if (st.vt >= 1435) { clearInterval(st.vtimer); st.vtimer = null; } else st.vt = Math.min(1435, st.vt + st.vvel); vivo(); }, 400); vivo(); };
+  selectores();
+  const dif = fS0 != null && Math.abs(fS0 - real) > 10;
+  $("#lado-sub").innerHTML = `Mismo simulador y mismos casos en los dos lados. <b>Sin el sistema</b> (${nomSel(st.vS)}): cada caso espera la demora de asignación medida en 2026 y se atiende por orden de llegada, con la cuadrilla libre más cercana. <b>Con el sistema</b> (${nomSel(st.vC)}): el plan se revisa cada ${INTERVALO} min, va primero lo que aún se puede salvar y se moviliza apoyo los días de demanda alta. ${nSV ? `${nSV} casos del día se cerraron sin visita y no pasan por el despacho. ` : ""}SLA real ese día: <b>${ES(real)} %</b>${dif ? ` (el despacho actual simulado da ${ES(fS0)} %: ese día el simulador sobrestima el cumplimiento, por eso la mejora se lee como diferencia entre los dos lados)` : ""}.`;
+  const tiles = (l, f, f0, hay) => { const c = {ok: 0, atencion: 0, espera: 0, caido: 0}; hoyD.filter(x => x.ap <= T).forEach(x => c[estado(x, l, T)]++);
+    return [[c.ok, "resueltos a tiempo", "var(--ok)"], [c.atencion, "en atención", "#3d78b5"], [c.espera, "esperando cuadrilla", "#8a6a00"], [c.caido, "caídos (fuera de plazo)", "var(--bad)"],
+      [ES(f) + " %", hay ? `SLA del día completo (plantilla del día ${ES(f0)} %, ${sg(f - f0)})` : "SLA del día completo", f >= 80 ? "var(--ok)" : "var(--bad)"]]
+      .map(([b, s, cc]) => `<div><b style="color:${cc}">${b}</b><span>${s}</span></div>`).join(""); };
+  $("#kp-sin").innerHTML = tiles("s", fS, fS0, st.vS.length); $("#kp-con").innerHTML = tiles("c", fC, fC0, st.vC.length);
+  graficoLado("g-est-sin", "s", hoyD, T); graficoLado("g-est-con", "c", hoyD, T);
+  cuadroDia(hoyF, hoy0); cuadrillasDia(hoyF);
+  $("#lleg-sub").textContent = `Acumulado del día. Banda: del pronóstico puntual al cuantil 0,9. A las ${hhmm(T)}: ${lleg.length} recibidos frente a ${E0(pAc)} previstos (hasta ${E0(qAc)}). El pronóstico solo decide si se moviliza una cuadrilla de apoyo; la mejora viene del despacho, que actúa sobre los casos que de verdad llegan.`;
+  const pp = XS.map(t => prevAcum(t));
+  ch("g-llegadas").setOption({textStyle: TXT, tooltip: {trigger: "axis"}, legend: {top: 0, data: ["Rango del pronóstico (hasta cuantil 0,9)", "Pronóstico (punto)", "Casos recibidos"]}, grid: {left: 40, right: 15, top: 34, bottom: 28},
+    xAxis: {type: "category", data: XS.map(hhmm), axisLabel: {interval: 15}}, yAxis: {type: "value", name: "casos acumulados"},
+    series: [{name: "b0", type: "line", data: pp.map(v => +v[0].toFixed(1)), lineStyle: {opacity: 0}, stack: "b", symbol: "none", tooltip: {show: false}},
+      {name: "Rango del pronóstico (hasta cuantil 0,9)", type: "line", data: pp.map(v => +(v[1] - v[0]).toFixed(1)), lineStyle: {opacity: 0}, areaStyle: {color: "rgba(11,79,140,.15)"}, itemStyle: {color: "rgba(11,79,140,.35)"}, stack: "b", symbol: "none"},
+      {name: "Pronóstico (punto)", type: "line", data: pp.map(v => +v[0].toFixed(1)), symbol: "none", itemStyle: {color: COLS.pri}, lineStyle: {color: COLS.pri, width: 2}},
+      {name: "Casos recibidos", type: "line", data: XS.map(t => t <= T ? hoyF.filter(x => x.ap <= t).length : null), symbol: "none", itemStyle: {color: COLS.bad}, lineStyle: {color: COLS.bad, width: 3},
+        markLine: {symbol: "none", silent: true, lineStyle: {color: "#333"}, label: {formatter: hhmm(T)}, data: [{xAxis: hhmm(Math.floor(T / 15) * 15)}]}}]}, true);
+  const colaT = l => XS.map(t => t <= T ? F.filter(x => x.ap <= t && x["i" + l] !== null && x["i" + l] > t).length : null);
+  ch("g-cola").setOption({textStyle: TXT, tooltip: {trigger: "axis"}, legend: {top: 0}, grid: {left: 40, right: 15, top: 34, bottom: 28},
+    xAxis: {type: "category", data: XS.map(hhmm), axisLabel: {interval: 15}}, yAxis: {type: "value", name: "casos esperando"},
+    series: [{name: "Sin el sistema", type: "line", data: colaT("s"), symbol: "none", itemStyle: {color: COLS.bad}, lineStyle: {color: COLS.bad, width: 2.5}, areaStyle: {color: "rgba(198,47,47,.12)"}},
+      {name: "Con el sistema", type: "line", data: colaT("c"), symbol: "none", itemStyle: {color: COLS.ok}, lineStyle: {color: COLS.ok, width: 2.5}, areaStyle: {color: "rgba(31,138,76,.12)"}}]}, true);
+  const lista = qc.slice().sort((a, b) => a.lim - b.lim);
+  $("#vcola").innerHTML = lista.map(x => { const r = (x.lim - T) / 60, cat = r <= 0 ? "no" : r < 1 ? "urg" : "sal";
+    return `<div class="fila b-${cat}" style="cursor:default"><b>#${x.num}</b><div>${(x.canton || "").toLowerCase()}<div class="z">${x.zona} · abierto ${x.ap < 0 ? "antes de hoy" : "a las " + hhmm(x.ap)}</div></div>
+      <span class="chip c-${cat === "no" ? "no" : cat === "urg" ? "urg" : "ok"}">${r <= 0 ? "vencido" : "quedan " + ES(r) + " h"}</span></div>`; }).join("") || `<p class="sub">Ningún caso esperando cuadrilla con el sistema.</p>`;
+  const res = (x, l) => sinVisita(x) ? `<span class="chip c-no">sin visita</span>` : `<span class="chip ${x["o" + l] ? "c-ok" : "c-urg"}">${l === "s" ? "sin" : "con"}: ${x["o" + l] ? "a tiempo" : "fuera de plazo"}</span>`;
+  $("#feed").innerHTML = lleg.slice().sort((a, b) => b.ap - a.ap).slice(0, 8).map(x => `<div class="fila" style="grid-template-columns:52px 1fr auto;cursor:default"><code style="font-size:11px">${hhmm(x.ap)}</code>
+    <div><span style="color:var(--mut);font-size:11px">POST /api/casos →</span> <b>#${x.num}</b> · ${(x.canton || "").toLowerCase()}<div class="z">${x.zona}</div></div>
+    <span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${sinVisita(x) ? res(x, "s") : res(x, "s") + res(x, "c")}</span></div>`).join("") || `<p class="sub">Aún no han llegado casos del día.</p>`;
+  iniciarMapasVivo(); if (!mapaSin) return;
+  const vs = qs.filter(x => x.lim <= T).length, vc = qc.filter(x => x.lim <= T).length;
+  const pinta = (capa, l) => { capa.clearLayers();
+    l.forEach(x => { const c = CAN[IDX[x.canton]]; if (!c) return; const j = (x.num * 9301 + 49297) % 233280 / 233280, venc = x.lim <= T;
+      L.circleMarker([c.lat + (j - .5) * .05, c.lon + ((j * 7) % 1 - .5) * .05], {radius: 6, color: "#fff", weight: 1, fillColor: venc ? COLS.bad : (x.lim - T < 60 ? COLS.ora : COLS.ok), fillOpacity: .9})
+        .bindTooltip(`#${x.num} · ${x.canton} · ${venc ? "vencido" : "vence " + hhmm(((x.lim % 1440) + 1440) % 1440)}`).addTo(capa); }); };
+  pinta(capaSin, qs); pinta(capaCon, qc);
+  $("#leyenda-sin").textContent = `${qs.length} esperando cuadrilla · ${vs} ya vencidos · verde: margen ≥ 1 h · naranja: < 1 h · rojo: vencido`;
+  $("#leyenda-con").textContent = `${qc.length} esperando cuadrilla · ${vc} ya vencidos`;
+  setTimeout(() => { mapaSin.invalidateSize(); mapaCon.invalidateSize(); }, 30);
+}
+// ---------- Cuadro del día (real frente a simulación) y casos por cuadrilla
+const si = v => (v > 0 ? "+" : "") + v;
+const finDe = (x, l) => l === "r" ? x.rf : (sinVisita(x) ? x.rf : x["f" + l]);
+const okDe = (x, l) => l === "r" ? x.rok : x["o" + l];
+function columnasDia(hoyF, hoy0) {
+  return [["Real (lo que pasó)", hoyF, "r"], ["Sin sistema · plantilla del día", hoy0, "s"]]
+    .concat(st.vS.length ? [["Sin sistema · " + nomSel(st.vS), hoyF, "s"]] : [])
+    .concat([["Con sistema · plantilla del día", hoy0, "c"]])
+    .concat(st.vC.length ? [["Con sistema · " + nomSel(st.vC), hoyF, "c"]] : []);
+}
+function cuadroDia(hoyF, hoy0) {
+  const cols = columnasDia(hoyF, hoy0), n = hoyF.length || 1;
+  const m = ([, L0, l]) => { const solv = L0.filter(x => { const f = finDe(x, l); return f != null && f < 1440; }).length, ok = L0.filter(x => okDe(x, l)).length;
+    return {total: L0.length, solv, pasan: L0.length - solv, ok, no: L0.length - ok, sv: L0.filter(x => x.rsv).length, sla: ok / n * 100}; };
+  const V = cols.map(m), R = V[0];
+  const filas = [["Casos del día (total)", "total", false], ["Solventados ese día (cerrados antes de las 24:00)", "solv", true], ["Pasan al día siguiente", "pasan", false],
+    ["Cumplen el SLA (4 h hábiles)", "ok", true], ["No cumplen el SLA", "no", false], ["Cerrados sin visita (no pasan por el despacho)", "sv", null]];
+  const dif = (v, r, bueno) => { if (bueno === null || v === r) return ""; const d = v - r, mejor = bueno ? d > 0 : d < 0; return ` <span class="${mejor ? "up" : "dn"}">(${d > 0 ? "+" : ""}${d})</span>`; };
+  $("#cuadro-sub").textContent = `Casos abiertos el ${largo(st.fecha)}. «Real»: lo que registra el sistema de casos. Columnas simuladas: mismo simulador y mismos casos; entre paréntesis, la diferencia frente a lo real (verde = mejor). Los cerrados sin visita se toman de la realidad en todas las columnas.`;
+  $("#t-cuadro").innerHTML = `<tr><th></th>${cols.map(c => `<th>${c[0]}</th>`).join("")}</tr>` +
+    filas.map(([t, k, b]) => `<tr><td>${t}</td>${V.map((v, i) => `<td><b>${v[k]}</b>${i ? dif(v[k], R[k], b) : ""}</td>`).join("")}</tr>`).join("") +
+    `<tr><th>SLA del día</th>${V.map((v, i) => `<th style="color:${v.sla >= 80 ? "var(--ok)" : "var(--bad)"}">${ES(v.sla)} %${i ? ` <span class="${v.sla >= R.sla ? "up" : "dn"}">(${sg(v.sla - R.sla)})</span>` : ""}</th>`).join("")}</tr>`;
+  const P = hoyF.map((x, i) => ({x, b: hoy0[i]})), cnt = f => P.filter(f).length;
+  const best = st.vC.length ? (p => p.x.oc) : (p => p.b.oc);
+  $("#solv-cambios").innerHTML = `<b>Lectura del día:</b> en la realidad cumplieron ${R.ok} de ${R.total}. Con el sistema (${nomSel(st.vC)}) cumplirían ${cnt(best)}: ` +
+    `${cnt(p => !p.x.rok && best(p))} casos que en la realidad se cayeron se habrían salvado y ${cnt(p => p.x.rok && !best(p))} que sí cumplieron se habrían perdido. ` +
+    `Frente al despacho actual simulado con la plantilla, el sistema rescata ${cnt(p => !p.b.os && p.b.oc)} y pierde ${cnt(p => p.b.os && !p.b.oc)}` +
+    (st.vS.length ? `; sin el sistema, las cuadrillas nuevas (${nomSel(st.vS)}) suman ${si(cnt(p => p.x.os) - cnt(p => p.b.os))} casos` : "") +
+    (st.vC.length ? `; con el sistema, las cuadrillas nuevas (${nomSel(st.vC)}) suman ${si(cnt(p => p.x.oc) - cnt(p => p.b.oc))} casos` : "") + ".";
+  const cats = [["Cumplen el SLA", COLS.ok, (x, l) => okDe(x, l)], ["No cumplen, cerrados ese día", COLS.warn, (x, l) => !okDe(x, l) && (finDe(x, l) != null && finDe(x, l) < 1440)],
+    ["No cumplen, pasan al día siguiente", COLS.bad, (x, l) => !okDe(x, l) && !(finDe(x, l) != null && finDe(x, l) < 1440)]];
+  ch("g-solv").setOption({textStyle: TXT, tooltip: {trigger: "axis"}, legend: {top: 0}, grid: {left: 150, right: 25, top: 30, bottom: 20},
+    xAxis: {type: "value", max: hoyF.length}, yAxis: {type: "category", inverse: true, data: cols.map(c => c[0].replace(" · ", "\n")), axisLabel: {fontSize: 11}},
+    series: cats.map(([nm, col, f]) => ({name: nm, type: "bar", stack: "t", itemStyle: {color: col}, label: {show: true, color: "#fff", formatter: p => p.value || ""},
+      data: cols.map(([, L0, l]) => L0.filter(x => f(x, l)).length)}))}, true);
+  const mk = v => `<span class="ok-x ${v ? "s" : "n"}">${v ? "✓" : "✗"}</span>`;
+  const camb = P.filter(p => new Set([p.x.rok, p.b.os, p.b.oc].concat(st.vS.length ? [p.x.os] : [], st.vC.length ? [p.x.oc] : [])).size > 1);
+  $("#solv-lista").innerHTML = camb.length ? `<table class="tab"><tr><th>Caso</th><th>Cantón</th><th>Abierto</th><th>Cuadrilla real</th><th>Real</th><th>Sin sistema · plantilla</th>${st.vS.length ? `<th>Sin sistema · ${nomSel(st.vS)}</th>` : ""}<th>Con sistema · plantilla</th>${st.vC.length ? `<th>Con sistema · ${nomSel(st.vC)}</th>` : ""}<th>Cuadrilla con el sistema</th></tr>` +
+    camb.map(p => `<tr><td>#${p.x.num}</td><td>${(p.x.canton || "").toLowerCase()}</td><td>${hhmm(p.x.ap)}</td><td>${p.x.rsv ? "sin visita" : nomQ(p.x.rq)}</td><td>${mk(p.x.rok)}</td><td>${mk(p.b.os)}</td>${st.vS.length ? `<td>${mk(p.x.os)}</td>` : ""}<td>${mk(p.b.oc)}</td>${st.vC.length ? `<td>${mk(p.x.oc)}</td>` : ""}<td>${nomQ(p.x.qc)}</td></tr>`).join("") + `</table>`
+    : `<p class="sub">Ningún caso cambia de resultado entre los escenarios elegidos.</p>`;
+}
+function cuadrillasDia(hoyF) {
+  const M = {}, add = (q, k, cant) => { if (!qOk(q)) return; const e = M[q] = M[q] || {r: 0, s: 0, c: 0, cr: {}, cs: {}, cc: {}}; e[k]++; const cc = e["c" + k]; cc[cant] = (cc[cant] || 0) + 1; };
+  hoyF.forEach(x => { const cant = (x.canton || "").toLowerCase(); add(x.rq, "r", cant); add(x.qs, "s", cant); add(x.qc, "c", cant); });
+  const filas = Object.entries(M).map(([q, e]) => ({q: +q, ...e})).sort((a, b) => (b.r + b.c) - (a.r + a.c) || nomQ(a.q).localeCompare(nomQ(b.q)));
+  const ciud = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ");
+  const tot = k => filas.reduce((a, f) => a + f[k], 0);
+  $("#cuad-sub").textContent = `Casos abiertos el ${largo(st.fecha)} y la cuadrilla que los atendió: en la realidad (la que finalizó la tarea en campo), sin el sistema (${nomSel(st.vS)}) y con el sistema (${nomSel(st.vC)}). ★ = cuadrilla nueva; «Apoyo» = cuadrilla movilizada por demanda alta. Los cerrados sin visita no tienen cuadrilla.`;
+  $("#t-cuad2").innerHTML = `<tr><th>Cuadrilla</th><th>Real</th><th>Sin el sistema</th><th>Con el sistema</th></tr>` +
+    filas.map(f => `<tr><td style="white-space:nowrap"><b>${nomQ(f.q)}</b></td>${["r", "s", "c"].map(k => `<td style="text-align:left;white-space:normal"><b>${f[k]}</b>${f[k] ? ` <span style="color:var(--mut);font-size:11.5px">${ciud(f["c" + k])}</span>` : ""}</td>`).join("")}</tr>`).join("") +
+    `<tr><th>${filas.length} cuadrillas</th><th>${tot("r")}</th><th>${tot("s")}</th><th>${tot("c")}</th></tr>`;
+  const gc = document.getElementById("g-cuad"); gc.style.height = Math.max(420, filas.length * 26 + 60) + "px"; if (charts["g-cuad"]) charts["g-cuad"].resize();
+  gc.nextElementSibling.style.maxHeight = gc.style.height;
+  ch("g-cuad").setOption({textStyle: TXT, tooltip: {trigger: "axis", axisPointer: {type: "shadow"}}, legend: {top: 0}, grid: {left: 130, right: 20, top: 30, bottom: 20},
+    xAxis: {type: "value", minInterval: 1}, yAxis: {type: "category", inverse: true, data: filas.map(f => nomQ(f.q)), axisLabel: {fontSize: 11, interval: 0}},
+    series: [["Real", "r", "#8795a1"], ["Sin el sistema", "s", COLS.bad], ["Con el sistema", "c", COLS.ok]].map(([nm, k, col]) => ({name: nm, type: "bar", data: filas.map(f => f[k]), itemStyle: {color: col}, barGap: "10%"}))}, true);
+}
+// ---------- Ubicación de cuadrillas: el texto se genera con los datos de demanda, ahorro y la prueba
+let mapaUb = null, capaUb = null;
+function ubicacion() {
+  const Dm = DATOS.demanda, porCanton = Object.fromEntries(Dm.cantones.map(r => [r.n, r])), porBase = Object.fromEntries(Dm.ahorro.map(a => [a.base, a]));
+  const bases = BASES.map(b => b.base);
+  $("#banner").innerHTML = `<div class="met"><b style="font-size:15px">Ubicación de cuadrillas</b><span>dónde salen los casos, qué tan lejos queda la cuadrilla más cercana y qué aporta cada candidata, de mañana o de tarde (prueba agosto-octubre)</span></div>`;
+  if (!mapaUb && typeof L !== "undefined") {
+    mapaUb = L.map("mapa-ub", {preferCanvas: true}); const E = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+    L.tileLayer(E + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {maxZoom: 16, attribution: "© Esri"}).addTo(mapaUb); L.tileLayer(E + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {maxZoom: 16}).addTo(mapaUb);
+    capaUb = L.layerGroup().addTo(mapaUb); mapaUb.fitBounds(CAN.map(c => [c.lat, c.lon]), {padding: [15, 15]});
+  }
+  if (mapaUb) { capaUb.clearLayers();
+    Dm.cantones.forEach(r => { const c = CAN[IDX[r.n]]; if (!c) return; const col = r.sla >= 80 ? COLS.ok : r.sla >= 65 ? COLS.warn : COLS.bad;
+      L.circleMarker([c.lat, c.lon], {radius: 4 + Math.sqrt(r.casos) / 2.2, color: "#fff", weight: 1, fillColor: col, fillOpacity: .75})
+        .bindTooltip(`<b>${r.n}</b><br>${r.casos} casos en 2026 (${ES(r.pct)} %) · SLA ${ES(r.sla)} %<br>cuadrilla más cercana: ${r.base} (${E0(r.min)} min)`).addTo(capaUb);
+      if (r.min > 12) { const b = CAN[IDX[r.base]]; if (b) L.polyline([[b.lat, b.lon], [c.lat, c.lon]], {color: "#8795a1", weight: 1, dashArray: "3 4"}).addTo(capaUb); } });
+    const bs = BASES.map(b => CAN[IDX[b.base]]).filter(Boolean);
+    const lado = b => { const o = bs.filter(x => x !== b).sort((p, q) => Math.hypot(p.lat - b.lat, p.lon - b.lon) - Math.hypot(q.lat - b.lat, q.lon - b.lon))[0]; return o && o.lon > b.lon ? "izq" : "der"; };
+    BASES.forEach(bb => { const b = CAN[IDX[bb.base]]; if (!b) return;
+      L.marker([b.lat, b.lon], {icon: L.divIcon({className: "", html: `<div style="transform:translate(${lado(b) === "izq" ? "calc(-100% - 10px)" : "10px"},-50%);white-space:nowrap;padding:2px 7px;border-radius:10px;font-size:10.5px;font-weight:700;border:1.5px solid #0b4f8c;background:#fff;color:#0b4f8c">${bb.cod}</div>`, iconSize: null})}).addTo(capaUb); });
+    setTimeout(() => mapaUb.invalidateSize(), 30); }
+  const A = Dm.ahorro;
+  ch("g-ahorro").setOption({textStyle: TXT, tooltip: {trigger: "axis", formatter: p => `${p[0].name}: ${ES(p[0].value)} % menos desplazamiento<br>acerca: ${A[p[0].dataIndex].cantones.toLowerCase()}`},
+    grid: {left: 95, right: 45, top: 10, bottom: 40}, xAxis: {type: "value", name: "% del desplazamiento ahorrado", nameLocation: "middle", nameGap: 24}, yAxis: {type: "category", inverse: true, data: A.map(a => a.base.toLowerCase())},
+    series: [{type: "bar", data: A.map(a => ({value: a.pct, itemStyle: {color: bases.includes(a.base) ? COLS.pri : "#b8c4d0"}})), label: {show: true, position: "right", formatter: p => ES(p.value) + " %"}}]}, true);
+  const var_ = (cod, tu) => { const c = CU3.candidatas.find(x => x.cod === cod && x.turno === tu); return c ? {n: c.n, dC: efecto(c.n, "con_sistema"), dS: efecto(c.n, "sin_sistema"), d80: CU3.combos[c.n].con_sistema.d80, v: CU3.combos[c.n].con_sistema.sla} : null; };
+  const porB = BASES.map(b => ({...b, T: var_(b.cod, "T"), M: var_(b.cod, "M"), dem: porCanton[b.base], ah: porBase[b.base]})).map(b => ({...b, mejor: [b.T, b.M].filter(Boolean).sort((x, y) => y.dC - x.dC)[0]}))
+    .sort((a, b) => b.mejor.dC - a.mejor.dC);
+  const dond = f => !f.dem ? f.base.toLowerCase() : `${f.base.toLowerCase()}: ${E0(f.dem.casos)} casos en 2026 (SLA ${ES(f.dem.sla)} %), ${f.dem.base === f.base ? `con cuadrillas propias en el cantón (viaje medio ${E0(f.dem.min)} min)` : `hoy a ${E0(f.dem.min)} min de la cuadrilla más cercana (${f.dem.base.toLowerCase()})`}`;
+  const tt = v => v ? `<b>${sg(v.dC)}</b> con el sistema (${rango(v.v)}), ${sg(v.dS)} sin él` : "—";
+  const prom = tu => { const l = CU3.candidatas.filter(c => c.turno === tu); return l.length ? l.reduce((a, c) => a + efecto(c.n, "con_sistema"), 0) / l.length : null; };
+  const m1 = mejor(1, "con_sistema"), m2 = mejor(2, "con_sistema"), mT = mejor(NB, "con_sistema"), pT = prom("T"), pM = prom("M");
+  $("#ub-lectura").innerHTML = `<ol class="lect">${porB.map(f => `<li><b>${f.cod}</b> — ${dond(f)}${f.ah ? `; una base allí acorta el ${ES(f.ah.pct)} % del desplazamiento (acerca ${f.ah.cantones.toLowerCase()})` : ""}. En la prueba, <b>de tarde</b>: ${tt(f.T)}; <b>de mañana</b>: ${tt(f.M)}. Mejor turno: <b>${f.mejor.n.includes("tarde") ? "tarde" : "mañana"}</b>.</li>`).join("")}</ol>
+    <p style="margin:8px 0 0;font-size:13.5px"><b>Lectura:</b> la mayor mejora individual es ${m1[0]} (${sg(m1[1].con_sistema.sla - NING.con_sistema.sla)}); la mejor pareja, ${m2[0]} (${sg(m2[1].con_sistema.sla - NING.con_sistema.sla)}); con las ${NB} en su mejor turno, ${sg(mT[1].con_sistema.sla - NING.con_sistema.sla)}.${pT != null && pM != null ? ` De tarde aportan en promedio ${sg(pT)} puntos y de mañana ${sg(pM)}: ${pT > pM ? "el cuello de botella está en la tarde" : "la mañana rinde más"}.` : ""} Aporte de cada cuadrilla adicional, en la mejor combinación de cada tamaño: ${BASES.map((_, i) => sg(mejor(i + 1, "con_sistema")[1].con_sistema.sla - (i ? mejor(i, "con_sistema")[1].con_sistema.sla : NING.con_sistema.sla))).join(" · ")} puntos.</p>`;
+  $("#t-ub2").innerHTML = `<tr><th>N.º</th><th>Mejor combinación con el sistema</th><th>SLA con el sistema</th><th>Mejor combinación sin el sistema</th><th>SLA sin el sistema</th></tr>` +
+    BASES.map((_, i) => i + 1).map(n => { const c = mejor(n, "con_sistema"), s = mejor(n, "sin_sistema");
+      return `<tr><td>${n}</td><td style="text-align:left;white-space:normal">${c[0]}</td><td><span class="chip ${cons(c[1].con_sistema.sla) >= 80 ? "c-ok" : "c-urg"}">${rango(c[1].con_sistema.sla)}</span></td>
+        <td style="text-align:left;white-space:normal">${s[0]}</td><td><span class="chip ${cons(s[1].sin_sistema.sla) >= 80 ? "c-ok" : "c-urg"}">${rango(s[1].sin_sistema.sla)}</span></td></tr>`; }).join("");
+}
+function tablasConstancia() {
+  const fil = BASES.map(b => { const g = tu => CU3.candidatas.find(c => c.cod === b.cod && c.turno === tu), m = g("M"), t = g("T");
+    const v = (c, e) => c ? CU3.combos[c.n][e] : null;
+    return `<tr><td><b>${b.cod}</b> <span style="color:var(--mut)">${b.base.toLowerCase()}</span></td><td>${rango(v(m, "sin_sistema").sla)}</td><td>${rango(v(m, "con_sistema").sla)}</td><td>${E0(v(m, "con_sistema").d80)} %</td>
+      <td>${rango(v(t, "sin_sistema").sla)}</td><td><b>${rango(v(t, "con_sistema").sla)}</b></td><td>${E0(v(t, "con_sistema").d80)} %</td><td><b>${sg(v(t, "con_sistema").sla - v(m, "con_sistema").sla)}</b></td></tr>`; }).join("");
+  const Mo = DATOS.motor, nom = {fifo: "Cola central: el caso espera y lo toma la cuadrilla libre más cercana", cola_cuadrilla: "Cola por cuadrilla: el caso se carga a la cuadrilla más cercana aunque esté ocupada", cola_robo: "Cola por cuadrilla, y una cuadrilla libre sin casos toma el caso en espera más cercano"};
+  const mejorD = d => Mo.filas.filter(r => r.despacho === d).sort((a, b) => a.mae - b.mae)[0];
+  const motor = ["fifo", "cola_robo", "cola_cuadrilla"].map(d => { const r = mejorD(d); return r ? `<tr><td style="white-space:normal">${nom[d]}</td><td>${ES(r.mae)} puntos</td><td>${sg(r.sesgo)}</td><td>${ES(r.esc_sitio)} · +${r.margen}</td><td>${d === Mo.elegido ? '<span class="chip c-ok">elegido</span>' : '<span class="chip c-no">descartado</span>'}</td></tr>` : ""; }).join("");
+  return `<h2>Mañana frente a tarde: cada candidata sola (prueba agosto-octubre)</h2><p class="sub">Misma cuadrilla SNL con turno de mañana (07:30-17:00) o de tarde (11:00-20:00). SLA conservador – simulado; días con SLA ≥ 80 % con el sistema.</p>
+    <table class="tab"><tr><th>Candidata</th><th>Mañana · sin sistema</th><th>Mañana · con sistema</th><th>Días ≥ 80 %</th><th>Tarde · sin sistema</th><th>Tarde · con sistema</th><th>Días ≥ 80 %</th><th>Tarde − mañana (con sistema)</th></tr>${fil}</table>
+    <h2 style="margin-top:14px">Motor del despacho actual: calibración enero-julio de 2026</h2><p class="sub">Error mensual frente al SLA real con cada forma de despacho (mejor combinación de parámetros de cada una, 2 réplicas). Se adopta la que mejor reproduce la realidad.</p>
+    <table class="tab"><tr><th>Forma de despacho simulada</th><th>Error medio mensual</th><th>Sesgo</th><th>Escala del tiempo en sitio · margen</th><th>Decisión</th></tr>${motor}</table>`;
+}
+// ---------- Evidencia: valoración calculada y próximos pasos
+function evidenciaExtra() {
+  const S = DATOS.sesgo, zs = S.zonas.filter(z => z.serie !== "Sucursal"), AR = SOM.acierto_refuerzo, AP = SOM.acierto_pronostico.filter(r => /Subregi/.test(r.subregion));
+  const suma = (l, k) => l.reduce((a, r) => a + r[k], 0), ac = suma(AR, "aciertos"), nd = suma(AR, "no_detectados"), fa = suma(AR, "falsas_alarmas");
+  const det = ac / (ac + nd) * 100, fal = fa / (ac + fa) * 100, falt = AP.reduce((a, r) => a + r.casos_reales_dia - r.previstos_dia, 0);
+  const media = k => zs.reduce((a, z) => a + z[k], 0) / zs.length, Al = S.alerta, alD = p => { const l = Al.filter(r => r.pronostico === p); return suma(l, "aciertos") / (suma(l, "aciertos") + suma(l, "no_detectados")) * 100; };
+  const ok80 = cons(NING.con_sistema.sla) >= 80, todasPron = HE.pron_series_mejor === HE.pron_series;
+  const fila = (r, v, c, cl, l) => `<tr><td>${r}</td><td>${v}</td><td><span class="chip ${c}">${cl}</span></td><td style="text-align:left;white-space:normal">${l}</td></tr>`;
+  $("#eval-extra").innerHTML = tablasConstancia() + `<h2 style="margin-top:14px">Valoración de los resultados</h2><p class="sub">Definición final del sistema: revisión del plan cada ${INTERVALO} min + prioridad a lo salvable + apoyo en días de demanda alta (simulador v23: 243 combinaciones de 5 candidatas SNL de mañana o de tarde, 2 réplicas).</p>
+    <table class="tab"><tr><th>Resultado</th><th>Valor</th><th>Valoración</th><th>Lectura</th></tr>
+    ${fila("Mejora del SLA con el sistema", `${ES(CU3.real)} → ${rango(NING.con_sistema.sla)}`, ok80 ? "c-ok" : "c-no", ok80 ? "bueno" : "regular", `${ok80 ? "Supera" : "No alcanza"} el 80 % sin cuadrillas nuevas, en días que el modelo no vio.`)}
+    ${fila("Pronóstico frente a referencias", `mejor en ${HE.pron_series_mejor} de ${HE.pron_series} series`, todasPron ? "c-ok" : "c-no", todasPron ? "bueno" : "regular", "Diferencia significativa (Diebold-Mariano, p &lt; 0,05) en enero-septiembre de 2026.")}
+    ${fila("Pronóstico en la prueba", `${falt > 0 ? "subestima" : "sobrestima"} ${ES(Math.abs(falt))} casos/día`, "c-no", "regular", `Con la corrección de nivel el sesgo medio por zona pasa de ${ES(media("sesgo_original"))} a ${ES(media("sesgo_corregido"))} casos/día; el error medio, de ${ES(media("MAE_original"))} a ${ES(media("MAE_corregido"))}.`)}
+    ${fila("Alerta de demanda alta", `detecta ${E0(det)} % de los días; ${E0(fal)} % de avisos falsos`, "c-no", "regular", "Aceptable: movilizar apoyo de más cuesta menos que quedarse corto.")}
+    ${fila("Supuesto clave", `asignación al ritmo de 2025 (percentil 75: ${E0(HE.coord_p75[2025])} min; 2026: ${E0(HE.coord_p75[2026])})`, "c-urg", "a confirmar", "Solo un piloto real confirma que el panel logra esa rapidez de asignación.")}</table>
+    <h2 style="margin-top:14px">Mejora probada: corrección de nivel del pronóstico</h2><p class="sub">Factor = casos reales / previstos en las 4 semanas anteriores (solo información pasada). Prueba agosto-octubre.</p>
+    <table class="tab"><tr><th>Zona</th><th>Error medio original</th><th>corregido</th><th>Sesgo original</th><th>corregido</th><th>Dentro del cuantil 0,9: original</th><th>corregido</th></tr>
+    ${zs.map(z => `<tr><td>${z.serie}</td><td>${ES(z.MAE_original)}</td><td>${ES(z.MAE_corregido)}</td><td>${ES(z.sesgo_original)}</td><td>${ES(z.sesgo_corregido)}</td><td>${E0(z.cobertura_q90_original)} %</td><td>${E0(z.cobertura_q90_corregido)} %</td></tr>`).join("")}</table>
+    <p class="sub" style="margin-top:6px">Conclusión: dentro del cuantil 0,9 pasa del ${E0(media("cobertura_q90_original"))} % al ${E0(media("cobertura_q90_corregido"))} % de los días, pero la alerta de demanda alta detecta el ${E0(alD("original"))} % de esos días con el pronóstico original y el ${E0(alD("corregido"))} % con el corregido. Se usa el corregido para planificar capacidad y el original para la alerta.</p>
+    <h2 style="margin-top:14px">Cómo llevarlo a gran escala</h2>
+    <ol style="margin:4px 0 0 18px;line-height:1.5"><li><b>Piloto real</b> de 4-6 semanas en la subregión Quevedo, con Babahoyo como comparación.</li>
+    <li><b>Conexión por API</b> al sistema de casos (entrada en tiempo real) y envío de asignaciones al chat de las cuadrillas.</li>
+    <li><b>Ubicación GPS</b> de las cuadrillas en lugar de la última ubicación conocida.</li>
+    <li><b>Variables externas</b> en el pronóstico: lluvia, cortes eléctricos y caídas masivas.</li>
+    <li><b>Casos corporativos</b> dentro de la capacidad de las cuadrillas de soporte.</li>
+    <li><b>Reaprendizaje semanal</b> del modelo y revisión mensual de las reglas, y <b>extensión a otras sucursales</b> con la misma estructura.</li></ol>`;
+}
+
+// ---------- Cuadrillas disponibles para el plan: flota completa en ventanas flotantes
+st.marca = {};
+const marcas = () => (st.marca[st.fecha] = st.marca[st.fecha] || {});
+const trabajo = () => new Set(dia().q.map(q => q[0]));
+const disponible = cod => { const m = marcas()[cod]; return m === undefined ? trabajo().has(cod) : m; };
+function qPlan() { const t = trabajo(), fl = DATOS.flota, ids = fl.dias[st.fecha] || [];
+  return dia().q.concat(ids.map(i => fl.lista[i]).filter(([cod]) => !t.has(cod)).map(([cod, tipo, base]) => [cod, tipo, base, "M", [], []])); }
+const grupoQ = t => ["SNL", "STN"].includes(t) ? "Soporte (SNL / STN)" : t === "INT" ? "Interurbanas (INT)" : "Apoyo de otras áreas";
+const GRUPOS = ["Soporte (SNL / STN)", "Interurbanas (INT)", "Apoyo de otras áreas"];
+const qSub = () => qPlan().filter(([cod, tipo, base]) => !st.sub || (CAN[IDX[base]] && CAN[IDX[base]].sub === st.sub));
+let flotG = null;
+function cuadrillasPlan() {
+  const qs = qSub(), t = trabajo(), nOff = qs.filter(q => t.has(q[0]) && !disponible(q[0])).length, nOn = qs.filter(q => !t.has(q[0]) && disponible(q[0])).length;
+  $("#disp-sub").textContent = `Flota activa: ${qs.length} cuadrillas con casos HOME en los 28 días anteriores. Vienen marcadas las que trabajaron casos HOME ese día. Desmarque las que no podrán atender (INT en trabajos programados, cortes de ruta o actividades de su departamento; soporte con casos corporativos) o marque otras de la flota: la capacidad, la movilización de apoyo y las asignaciones se recalculan.${nOff ? ` Retiradas del plan: ${nOff}.` : ""}${nOn ? ` Añadidas al plan: ${nOn}.` : ""}`;
+  $("#disp-grupos").innerHTML = GRUPOS.map(g => { const l = qs.filter(q => grupoQ(q[1]) === g); if (!l.length) return "";
+    return `<button class="grp-btn" data-g="${g}"><b>${g}</b><span class="n">${l.filter(q => disponible(q[0])).length} <span style="font-size:14px;color:var(--mut);font-weight:400">de ${l.length} en el plan</span></span><span class="z">${l.filter(q => t.has(q[0])).length} trabajaron casos HOME ese día · abrir para marcar o desmarcar ▸</span></button>`; }).join("");
+  document.querySelectorAll("#disp-grupos .grp-btn").forEach(b => b.onclick = () => abrirFlot(b.dataset.g));
+  const R = DATOS.retiradas, B = R.filas.find(r => r.n === "ninguna");
+  const nivel = (r, e) => NING[e].sla + (r[e] - B[e]), celda = (r, e) => { const v = nivel(r, e), dlt = r[e] - B[e];
+    return `${rango(v)}${r === B ? "" : ` <span class="chip ${dlt < -0.5 ? "c-urg" : "c-no"}">${sg(dlt)}</span>`}`; };
+  $("#disp-imp").innerHTML = `<table class="tab"><tr><th>Qué pasa cuando faltan cuadrillas (prueba ago-oct, todos los días; SLA conservador – simulado y pérdida en puntos)</th><th>Sin el sistema</th><th>Con el sistema</th><th>¿Meta 80 % con el sistema?</th></tr>` +
+    R.filas.map(r => { const vc = nivel(r, "con_sistema"); return `<tr><td style="white-space:normal">${r === B ? "Plantilla completa" : "Faltan " + r.n}</td><td>${celda(r, "sin_sistema")}</td><td><b>${celda(r, "con_sistema")}</b></td><td><span class="chip ${cons(vc) >= 80 ? "c-ok" : vc >= 80 ? "c-no" : "c-urg"}">${cons(vc) >= 80 ? "sí" : vc >= 80 ? "solo en el nivel simulado" : "no"}</span></td></tr>`; }).join("") +
+    `</table><p class="sub" style="margin-top:6px">En la prueba trabajaron en promedio ${ES(R.plantilla.INT)} INT y ${ES(R.plantilla.SOP)} de soporte por día con casos HOME. Las cuadrillas retiradas se eligen al azar cada día (las mismas en los dos escenarios). El efecto de marcar o desmarcar se refleja en el plan; la simulación del día («Durante el día») usa la plantilla real.</p>`;
+  if (flotG) pintarFlot();
+}
+function pintarFlot() {
+  const t = trabajo(), l = qSub().filter(q => grupoQ(q[1]) === flotG).sort((a, b) => (t.has(b[0]) - t.has(a[0])) || a[0].localeCompare(b[0]));
+  $("#flot-tit").textContent = `${flotG} · ${l.filter(q => disponible(q[0])).length} de ${l.length} en el plan`;
+  $("#flot-cuerpo").innerHTML = l.map(([cod, tipo, base, turno, fins]) => `<label class="chk ${disponible(cod) ? "" : "off"}"><span style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-q="${cod}" ${disponible(cod) ? "checked" : ""}><b>${corto(cod)}</b> <span>${turno === "T" ? "tarde" : "mañana"} · ${CAN[IDX[base]] ? CAN[IDX[base]].n.toLowerCase() : base.toLowerCase()}</span></span><span>${t.has(cod) ? `${fins.length} casos HOME ese día` : "sin casos HOME ese día"}</span></label>`).join("");
+  document.querySelectorAll("#flot-cuerpo input[data-q]").forEach(b => b.onchange = () => { marcas()[b.dataset.q] = b.checked; todo(); });
+}
+function abrirFlot(g) { flotG = g; $("#flot").hidden = false; pintarFlot(); }
+$("#flot-x").onclick = () => { flotG = null; $("#flot").hidden = true; };
+$("#flot").onclick = e => { if (e.target.id === "flot") $("#flot-x").onclick(); };
+$("#flot-todas").onclick = () => { qSub().filter(q => grupoQ(q[1]) === flotG).forEach(q => { marcas()[q[0]] = true; }); todo(); };
+$("#flot-ninguna").onclick = () => { qSub().filter(q => grupoQ(q[1]) === flotG).forEach(q => { marcas()[q[0]] = false; }); todo(); };
+function todo() { if (st.vtimer && st.vista !== "vivo") { clearInterval(st.vtimer); st.vtimer = null; } if (st.vista === "res") { resumen(); return; } if (st.vista === "vivo") { vivo(); return; } if (st.vista === "ub") { ubicacion(); return; } if (st.vista === "func") { funciona(); evidenciaExtra(); return; } if (st.vista === "cier") { cierre(); sankeyCierre(); return; } banner(); if (st.vista === "plan") { arrastre(); cuadrillasPlan(); plan(); } else despacho(); }
+const U = new URLSearchParams(location.search);
+if (U.has("hoy")) ponerHoy(U.get("hoy"));
+if (U.has("fecha") && DATOS.dias[U.get("fecha")]) ponerHoy(fechas[fechas.indexOf(U.get("fecha")) - 1]);
+if (U.has("hora")) st.t = Math.max(450, Math.min(1200, +U.get("hora")));
+if (U.has("caso")) st.sel = +U.get("caso");
+if (U.has("sub")) { st.sub = U.get("sub"); document.querySelectorAll("#subs button").forEach(x => x.classList.toggle("on", x.dataset.s === st.sub)); }
+if (U.get("real") === "1") $("#ver-real").checked = true;
+if (U.get("revelar") === "1") { st.revelar = true; $("#ver-real").checked = true; }
+if (U.has("momento")) { st.mom = +U.get("momento"); st.seguir = false; }
+if (U.has("vt")) st.vt = +U.get("vt");
+if (U.has("cuadrillas")) { st.vS = U.get("cuadrillas").split("|"); st.vC = st.vS.slice(); }
+if (U.has("cuadS")) st.vS = U.get("cuadS").split("|");
+if (U.has("cuadC")) st.vC = U.get("cuadC").split("|");
+if (U.has("fuera")) U.get("fuera").split("|").forEach(c => { marcas()[c] = false; });
+if (U.has("flot")) setTimeout(() => abrirFlot(U.get("flot")), 300);
+if (U.has("marcar")) U.get("marcar").split("|").forEach(c => { marcas()[c] = true; });
+$("#err-viaje").textContent = `${ES(HE.viaje_error_min)} min en ${HE.viaje_rutas} rutas`;
+setInterval(() => { if (st.vista === "plan" && st.seguir && momentoDe(horaEcuador()) !== st.mom) todo(); }, 30000);
+if (["cier", "plan", "desp", "func", "vivo", "ub"].includes(U.get("vista"))) document.querySelector(`#tabs button[data-v="${U.get("vista")}"]`).click(); else todo();
+</script>
+</body>
+</html>
