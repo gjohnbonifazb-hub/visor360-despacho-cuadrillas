@@ -35,10 +35,10 @@ CANT = {  # cantón: (lat, lon, peso, base de la cuadrilla que lo atiende)
     "PALENQUE": (-1.43, -79.76, 1, "PAL"), "BABA": (-1.78, -79.67, 1, "BBY"), "PALESTINA": (-1.63, -79.98, 1, "PAL"),
     "CALUMA": (-1.62, -79.26, 1, "BBY"), "COLIMES": (-1.55, -80.01, 1, "PAL"), "MONTALVO": (-1.79, -79.29, 1, "BBY"),
     "ECHEANDIA": (-1.43, -79.28, 1, "BBY")}
-CUAD = {"QVD": ["SUC QVD SNL 01", "SUC QVD SNL 02", "SUC QVD SNL 03", "SUC QVD INT 01"],
-        "BNF": ["SUC BNF STN 01"], "LMN": ["SUC LMN INT 01"], "PCH": ["SUC PCH INT 01"], "LCT": ["SUC LCT INT 01"],
-        "BBY": ["SUC BBY SNL 01", "SUC BBY SNL 02", "SUC BBY INT 01"], "VNC": ["SUC VNC SNL 01"],
-        "PAL": ["SUC PAL INT 01"]}
+CUAD = {"QVD": ["SUC QVD SNL 71", "SUC QVD SNL 72", "SUC QVD SNL 73", "SUC QVD INT 71"],
+        "BNF": ["SUC BNF STN 71"], "LMN": ["SUC LMN INT 71"], "PCH": ["SUC PCH INT 71"], "LCT": ["SUC LCT INT 71"],
+        "BBY": ["SUC BBY SNL 71", "SUC BBY SNL 72", "SUC BBY INT 71"], "VNC": ["SUC VNC SNL 71"],
+        "PAL": ["SUC PAL INT 71"]}
 HIP = ["Sin salida a Internet", "Intermitencia en el servicio", "Atenuación de fibra del lado del cliente", "Cambio de ONT en campo",
        "Daño de módulo preconectorizado", "Lentitud en la navegación"]
 COLS = ["PUNTO_JURISDICCION", "PUNTO_CANTON", "NUMERO_CASO", "TIPO_CASO", "DIA_LABORABLE_APERTURA_QS", "FE_APERTURA", "FE_CIERRE",
@@ -123,7 +123,7 @@ def generar(desde, hasta, n_dia, sufijo_caso="B", formato_asig=dmy):
                 f = dict.fromkeys(COLS, "-")
                 f.update({"PUNTO_JURISDICCION": f"AG{c}", "PUNTO_CANTON": c, "NUMERO_CASO": num, "TIPO_CASO": "CASO BACKBONE",
                           "FE_APERTURA": iso(apt), "FE_CIERRE": iso(apt + pd.Timedelta(hours=6)), "LOGIN_PUNTO": "P_" + secrets.token_hex(8),
-                          "ESTADO_CASO": "Cerrado", "ULT_ASIGNADO_NOMBRE": "SUC QVD INT 01", "#CASOS": "0"})
+                          "ESTADO_CASO": "Cerrado", "ULT_ASIGNADO_NOMBRE": "SUC QVD INT 71", "#CASOS": "0"})
                 filas.append(f)
     return pd.DataFrame(filas, columns=COLS)
 

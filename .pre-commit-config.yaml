@@ -1,6 +1,7 @@
 # Guardián del repositorio (estándar común a todos los repos de Gerald).
 # Secretos: gitleaks. Lo propio: códigos internos de cuadrilla y archivos de datos.
 # Una línea legítima se exceptúa añadiendo el comentario «guardian:ok».
+# Detecta cualquier código «XXX TIPO NN»; los números 70-99 se reservan para códigos ficticios.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -18,7 +19,7 @@ repos:
       - id: codigos-internos
         name: Códigos internos de cuadrilla sin anonimizar
         language: pygrep
-        entry: '^(?!.*guardian:ok).*\b(QVD|LCT|PCH|LMN|PAL|VNC|BBY|VNT|VTN|EMP|BNF)[ _-]?(SNL|STN|INT|RET|OBC|CON|ITN|IEC|INL|ADC)\b'
+        entry: '^(?!.*guardian:ok).*\b[A-Z]{3}[ _-]?(SNL|STN|INT|RET|OBC|CON|ITN|IEC|INL|ADC)[ _-]?(?![7-9]\d)\d{2}\b'
         exclude: '^(\.pre-commit-config\.yaml|AGENTS\.local\.md)$'
       - id: sin-archivos-de-datos
         name: Archivos de datos o documentos (no se versionan)

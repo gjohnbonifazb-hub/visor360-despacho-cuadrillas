@@ -425,9 +425,9 @@ pd.Series({"despacho_actual": gan.despacho, "esc_sitio": gan.esc_sitio, "margen"
           ).to_csv(OUT / "decision_motor.csv", sep=";", encoding="utf-8-sig")
 
 # 3. Candidatas SNL de mañana o de tarde (continúan la numeración de la sucursal)
-BASES_C = [("SUC VNT SNL 01", "Subregión Babahoyo", "VENTANAS"), ("SUC EMP SNL 01", "Subregión Quevedo", "EL EMPALME"),
-           ("SUC QVD SNL 05", "Subregión Quevedo", "QUEVEDO"), ("SUC BBY SNL 04", "Subregión Babahoyo", "BABAHOYO"),
-           ("BLZ SNL 01", "Subregión Babahoyo", "BALZAR")]
+BASES_C = [("SUC VNT SNL 91", "Subregión Babahoyo", "VENTANAS"), ("SUC EMP SNL 91", "Subregión Quevedo", "EL EMPALME"),
+           ("SUC QVD SNL 95", "Subregión Quevedo", "QUEVEDO"), ("SUC BBY SNL 94", "Subregión Babahoyo", "BABAHOYO"),
+           ("BLZ SNL 91", "Subregión Babahoyo", "BALZAR")]
 CAND = {}
 for cod, sub_c, base_c in BASES_C:
     for tu, nom in (("M", "mañana"), ("T", "tarde")):
@@ -448,7 +448,7 @@ def resumen_t(o):
 # 4. Cuadrillas que faltan (igual que v22, con el despacho actual calibrado)
 QUITA = [("ninguna", None, ()), ("1 INT por subregión", {"INT": 1}, ()), ("1 de soporte por subregión", {"SOP": 1}, ()),
          ("1 INT + 1 de soporte por subregión", {"INT": 1, "SOP": 1}, ()),
-         ("1 INT + 1 de soporte por subregión, compensadas con SUC VNT SNL 01 y SUC EMP SNL 01 (tarde)", {"INT": 1, "SOP": 1}, ("SUC VNT SNL 01 (tarde)", "SUC EMP SNL 01 (tarde)"))]
+         ("1 INT + 1 de soporte por subregión, compensadas con SUC VNT SNL 91 y SUC EMP SNL 91 (tarde)", {"INT": 1, "SOP": 1}, ("SUC VNT SNL 91 (tarde)", "SUC EMP SNL 91 (tarde)"))]
 pp = pl[(pl.dia >= PRUEBA[0].normalize()) & (pl.dia <= PRUEBA[1])]
 dd = pp.groupby("dia").agg(INT=("tipo", lambda s: (s == "INT").sum()), SOP=("tipo", lambda s: s.isin(list(SOPORTE)).sum()), total=("tipo", "size"))
 dd.mean().round(3).to_csv(OUT / "plantilla_media_prueba.csv", sep=";", decimal=",", encoding="utf-8-sig")
