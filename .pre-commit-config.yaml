@@ -1,0 +1,28 @@
+# Guardián del repositorio (estándar común a todos los repos de Gerald).
+# Secretos: gitleaks. Lo propio: códigos internos de cuadrilla y archivos de datos.
+# Una línea legítima se exceptúa añadiendo el comentario «guardian:ok».
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=2048"]
+      - id: detect-private-key
+      - id: check-merge-conflict
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: codigos-internos
+        name: Códigos internos de cuadrilla sin anonimizar
+        language: pygrep
+        entry: '^(?!.*guardian:ok).*\b(QVD|LCT|PCH|LMN|PAL|VNC|BBY|VNT|VTN|EMP|BNF)[ _-]?(SNL|STN|INT|RET|OBC|CON|ITN|IEC|INL|ADC)\b'
+        exclude: '^(\.pre-commit-config\.yaml|AGENTS\.local\.md)$'
+      - id: sin-archivos-de-datos
+        name: Archivos de datos o documentos (no se versionan)
+        language: fail
+        entry: 'Archivo de datos o documento binario: no se versiona'
+        files: '(?i)(\.(xlsx|xls|xlsb|csv|parquet|pkl|npy|npz|docx|pdf)$|^data/)'
+        exclude: '^config/'
