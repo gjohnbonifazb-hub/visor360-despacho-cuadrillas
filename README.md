@@ -35,7 +35,7 @@ ningún resultado se sobrescriba.
 ## Nomenclatura de cuadrillas
 
 Los datos sintéticos usan códigos genéricos `SUC <base> <tipo> <nn>`: `base` es la abreviatura de la ciudad donde se
-ubica la cuadrilla (por ejemplo, QVD = Quevedo, BBY = Babahoyo), `tipo` es SNL (Soporte Netlife), STN (Soporte Telconet) o INT (interurbana), y `nn` es el número de la cuadrilla. Los números son **ficticios**: 71 en adelante para
+ubica la cuadrilla (por ejemplo, QVD = Quevedo, BBY = Babahoyo), `tipo` es una sigla de tres letras que distingue el tipo de cuadrilla (el código solo diferencia entre las de soporte y las interurbanas), y `nn` es el número de la cuadrilla. Los números son **ficticios**: 71 en adelante para
 las cuadrillas de los datos sintéticos y 91 en adelante para las cuadrillas candidatas del simulador; no corresponden a
 ninguna cuadrilla real.
 
